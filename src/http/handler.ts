@@ -57,14 +57,14 @@ export function withApiHandler<
 >(
   handler: (ctx: AuthenticatedApiHandlerContext<TParams>) => Promise<Response>,
   options?: { requireAuth?: true; authProvider?: AuthProvider },
-): (request: Request, context?: RouteContext<TParams>) => Promise<Response>;
+): (request: Request, context: RouteContext<TParams>) => Promise<Response>;
 
 export function withApiHandler<
   TParams extends Record<string, string> = Record<string, string>,
 >(
   handler: (ctx: ApiHandlerContext<TParams>) => Promise<Response>,
   options: { requireAuth: false; authProvider?: AuthProvider },
-): (request: Request, context?: RouteContext<TParams>) => Promise<Response>;
+): (request: Request, context: RouteContext<TParams>) => Promise<Response>;
 
 export function withApiHandler<
   TParams extends Record<string, string> = Record<string, string>,
@@ -73,10 +73,10 @@ export function withApiHandler<
     | ((ctx: AuthenticatedApiHandlerContext<TParams>) => Promise<Response>)
     | ((ctx: ApiHandlerContext<TParams>) => Promise<Response>),
   options?: ApiHandlerOptions,
-): (request: Request, context?: RouteContext<TParams>) => Promise<Response> {
+): (request: Request, context: RouteContext<TParams>) => Promise<Response> {
   const requireAuth = options?.requireAuth ?? true;
 
-  return async (request: Request, context?: RouteContext<TParams>): Promise<Response> => {
+  return async (request: Request, context: RouteContext<TParams>): Promise<Response> => {
     try {
       const auth = options?.authProvider ?? getAuthProvider();
       const cookieValue = readCookie(request, AUTH_CONFIG.SESSION_COOKIE_NAME);

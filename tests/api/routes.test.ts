@@ -138,11 +138,13 @@ describe('Task 7: API Route Handlers', () => {
     vi.restoreAllMocks();
   });
 
+  const emptyCtx = { params: Promise.resolve({}) };
+
   describe('Auth enforcement via withApiHandler', () => {
     it('returns 401 when passcode auth is enabled and cookie is missing, and 200 with valid cookie', async () => {
       vi.stubEnv('APP_PASSCODE', '2468');
 
-      const unauthRes = await getDashboard(new Request('http://localhost/api/dashboard'));
+      const unauthRes = await getDashboard(new Request('http://localhost/api/dashboard'), emptyCtx);
       expect(unauthRes.status).toBe(401);
       const unauthJson = await unauthRes.json();
       expect(unauthJson).toEqual({
@@ -159,6 +161,7 @@ describe('Task 7: API Route Handlers', () => {
             cookie: `${AUTH_CONFIG.SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
           },
         }),
+        emptyCtx,
       );
       expect(authRes.status).toBe(200);
       const authJson = await authRes.json();
@@ -197,6 +200,7 @@ describe('Task 7: API Route Handlers', () => {
           targetText: 'She works at an office.',
           taskType: 'read_aloud',
         }),
+        emptyCtx,
       );
 
       expect(res.status).toBe(400);
@@ -222,6 +226,7 @@ describe('Task 7: API Route Handlers', () => {
           targetText: 'She works at an office.',
           taskType: 'read_aloud',
         }),
+        emptyCtx,
       );
 
       expect(res.status).toBe(400);
@@ -246,6 +251,7 @@ describe('Task 7: API Route Handlers', () => {
           targetText: 'She works at an office.',
           taskType: 'read_aloud',
         }),
+        emptyCtx,
       );
 
       expect(res.status).toBe(400);
@@ -266,6 +272,7 @@ describe('Task 7: API Route Handlers', () => {
           targetText: 'Hello',
           taskType: 'read_aloud',
         }),
+        emptyCtx,
       );
       expect(noAudioRes.status).toBe(400);
       expect((await noAudioRes.json()).error.code).toBe('VALIDATION_ERROR');
@@ -279,6 +286,7 @@ describe('Task 7: API Route Handlers', () => {
           targetText: 'Hello',
           taskType: 'invalid_mode',
         }),
+        emptyCtx,
       );
       expect(badTaskRes.status).toBe(400);
       expect((await badTaskRes.json()).error.code).toBe('VALIDATION_ERROR');
@@ -295,6 +303,7 @@ describe('Task 7: API Route Handlers', () => {
           taskType: 'read_aloud',
           dateKey: '2026-12-01',
         }),
+        emptyCtx,
       );
 
       expect(res.status).toBe(200);
@@ -316,7 +325,7 @@ describe('Task 7: API Route Handlers', () => {
 
   describe('Dashboard & Lessons routes', () => {
     it('GET /api/dashboard returns initial dynamic summary', async () => {
-      const res = await getDashboard(new Request('http://localhost/api/dashboard'));
+      const res = await getDashboard(new Request('http://localhost/api/dashboard'), emptyCtx);
       expect(res.status).toBe(200);
       const { data } = await res.json();
       expect(data.trackId).toBe(APP_DEFAULTS.TRACK_ID);
@@ -326,7 +335,7 @@ describe('Task 7: API Route Handlers', () => {
     });
 
     it('GET /api/lessons returns track, lessons, and vocabTopics with optional stageId filter', async () => {
-      const res = await getLessons(new Request('http://localhost/api/lessons?stageId=stage-1'));
+      const res = await getLessons(new Request('http://localhost/api/lessons?stageId=stage-1'), emptyCtx);
       expect(res.status).toBe(200);
       const { data } = await res.json();
       expect(data.track.id).toBe(APP_DEFAULTS.TRACK_ID);
@@ -338,6 +347,7 @@ describe('Task 7: API Route Handlers', () => {
 
       const missingTrackRes = await getLessons(
         new Request('http://localhost/api/lessons?trackId=does-not-exist'),
+        emptyCtx,
       );
       expect(missingTrackRes.status).toBe(404);
       expect((await missingTrackRes.json()).error.code).toBe('NOT_FOUND');
@@ -386,16 +396,16 @@ describe('Task 7: API Route Handlers', () => {
 
       const seededCount = completeBody.data.seededCardsCount as number;
 
-      const dueRes = await getFlashcards(new Request('http://localhost/api/flashcards?filter=due'));
+      const dueRes = await getFlashcards(new Request('http://localhost/api/flashcards?filter=due'), emptyCtx);
       expect(dueRes.status).toBe(200);
       const dueBody = await dueRes.json();
       expect(dueBody.data).toHaveLength(seededCount);
 
-      const defaultDueRes = await getFlashcards(new Request('http://localhost/api/flashcards'));
+      const defaultDueRes = await getFlashcards(new Request('http://localhost/api/flashcards'), emptyCtx);
       expect(defaultDueRes.status).toBe(200);
       expect((await defaultDueRes.json()).data).toHaveLength(seededCount);
 
-      const dashRes = await getDashboard(new Request('http://localhost/api/dashboard'));
+      const dashRes = await getDashboard(new Request('http://localhost/api/dashboard'), emptyCtx);
       const dashBody = await dashRes.json();
       expect(dashBody.data.completedLessonsCount).toBe(1);
       expect(dashBody.data.dueCardsCount).toBe(seededCount);
@@ -406,6 +416,7 @@ describe('Task 7: API Route Handlers', () => {
     it('supports create (201/200 dedup), list filter validation, patch, review (400/200), and delete', async () => {
       const badFilterRes = await getFlashcards(
         new Request('http://localhost/api/flashcards?filter=unknown'),
+        emptyCtx,
       );
       expect(badFilterRes.status).toBe(400);
       expect((await badFilterRes.json()).error.code).toBe('VALIDATION_ERROR');
@@ -417,6 +428,7 @@ describe('Task 7: API Route Handlers', () => {
           phonetic: '/ˈded.laɪn/',
           tags: ['Office'],
         }),
+        emptyCtx,
       );
       expect(createRes.status).toBe(201);
       const createBody = await createRes.json();
@@ -428,6 +440,7 @@ describe('Task 7: API Route Handlers', () => {
           frontEn: 'DEADLINE',
           backVi: 'hạn cuối',
         }),
+        emptyCtx,
       );
       expect(dupRes.status).toBe(200);
       const dupBody = await dupRes.json();
@@ -494,6 +507,7 @@ describe('Task 7: API Route Handlers', () => {
           stepLabel: 'Ngữ pháp',
           message: '   ',
         }),
+        emptyCtx,
       );
       expect(badRes.status).toBe(400);
 
@@ -504,6 +518,7 @@ describe('Task 7: API Route Handlers', () => {
           itemContext: 'She works at an office.',
           message: 'Tại sao works lại có s?',
         }),
+        emptyCtx,
       );
       expect(res.status).toBe(200);
       const body = await res.json();
@@ -519,6 +534,7 @@ describe('Task 7: API Route Handlers', () => {
           requiredKeywords: [],
           userSentence: 'Hi',
         }),
+        emptyCtx,
       );
       expect(badRes.status).toBe(400);
 
@@ -530,6 +546,7 @@ describe('Task 7: API Route Handlers', () => {
           cefrLevel: 'A1',
           dateKey: '2026-12-01',
         }),
+        emptyCtx,
       );
       expect(res.status).toBe(200);
       const body = await res.json();
@@ -540,11 +557,13 @@ describe('Task 7: API Route Handlers', () => {
     it('POST /api/ai/generate-card validates termEn and returns generatedCard', async () => {
       const badRes = await postGenerateCard(
         jsonRequest('http://localhost/api/ai/generate-card', 'POST', { termEn: '' }),
+        emptyCtx,
       );
       expect(badRes.status).toBe(400);
 
       const res = await postGenerateCard(
         jsonRequest('http://localhost/api/ai/generate-card', 'POST', { termEn: 'invoice' }),
+        emptyCtx,
       );
       expect(res.status).toBe(200);
       const body = await res.json();
@@ -555,6 +574,7 @@ describe('Task 7: API Route Handlers', () => {
     it('POST /api/ai/mnemonic generates and saves mnemonic for an existing card, or 404 when missing', async () => {
       const missingRes = await postMnemonic(
         jsonRequest('http://localhost/api/ai/mnemonic', 'POST', { cardId: 'missing-id' }),
+        emptyCtx,
       );
       expect(missingRes.status).toBe(404);
       expect((await missingRes.json()).error.code).toBe('NOT_FOUND');
@@ -564,11 +584,13 @@ describe('Task 7: API Route Handlers', () => {
           frontEn: 'invoice',
           backVi: 'hóa đơn',
         }),
+        emptyCtx,
       );
       const { card } = (await createRes.json()).data;
 
       const res = await postMnemonic(
         jsonRequest('http://localhost/api/ai/mnemonic', 'POST', { cardId: card.id }),
+        emptyCtx,
       );
       expect(res.status).toBe(200);
       const body = await res.json();

@@ -177,12 +177,14 @@ describe('HTTP envelope & withApiHandler', () => {
 });
 
 describe('Auth routes & Edge middleware', () => {
+  const emptyCtx = { params: Promise.resolve({}) };
+
   it('handles unlock, logout, health, and Edge middleware verification', async () => {
     process.env.APP_PASSCODE = TEST_PASSCODE;
     process.env.AUTH_SECRET = TEST_SECRET;
 
     // Health endpoint is public
-    const healthRes = await healthGet(new Request('http://localhost/api/health'));
+    const healthRes = await healthGet(new Request('http://localhost/api/health'), emptyCtx);
     expect(healthRes.status).toBe(200);
     expect(await healthRes.json()).toEqual({
       data: { status: 'ok', authEnabled: true },
@@ -195,6 +197,7 @@ describe('Auth routes & Edge middleware', () => {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ passcode: '000000' }),
       }),
+      emptyCtx,
     );
     expect(badUnlockRes.status).toBe(401);
     expect(await badUnlockRes.json()).toEqual({
@@ -208,6 +211,7 @@ describe('Auth routes & Edge middleware', () => {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ passcode: TEST_PASSCODE }),
       }),
+      emptyCtx,
     );
     expect(goodUnlockRes.status).toBe(200);
     expect(await goodUnlockRes.json()).toEqual({ data: { unlocked: true } });
@@ -247,7 +251,7 @@ describe('Auth routes & Edge middleware', () => {
     expect(tamperedRes.status).toBe(401);
 
     // Logout clears cookie
-    const logoutRes = await logoutPost(new Request('http://localhost/api/auth/logout', { method: 'POST' }));
+    const logoutRes = await logoutPost(new Request('http://localhost/api/auth/logout', { method: 'POST' }), emptyCtx);
     expect(logoutRes.status).toBe(200);
     expect(await logoutRes.json()).toEqual({ data: { loggedOut: true } });
     const clearCookie = logoutRes.headers.get('set-cookie') ?? '';
