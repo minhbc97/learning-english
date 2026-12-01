@@ -166,58 +166,73 @@ Hai tab gọn gàng trên cùng 1 trang:
 * **AI Engine:** `@google/genai` sử dụng model `gemini-2.5-flash` (chỉ gọi từ Server Route Handlers, không bao giờ lộ `GEMINI_API_KEY` ra trình duyệt).
 * **Validation & Testing:** Zod (kiểm chuẩn toàn bộ API input, content schema, và AI JSON output), Vitest (unit & integration tests).
 
-### 4.2. Phân tách Module (Isolation & Clear Boundaries)
+### 4.2. Phân tách Module (Isolation & Platform Scalability Seams)
+
+Kiến trúc được thiết kế theo nguyên tắc **"Gọn nhẹ ở v1, không có ngõ cụt khi mở rộng thành hệ thống nhiều người dùng"**. Mọi ranh giới cốt lõi đều đi qua interface mỏng để v1 code nhanh nhất, nhưng sau này nâng cấp thành nền tảng public không phải đập đi viết lại:
 
 ```text
 src/
-├── app/                     # Next.js App Router (UI pages + API Route Handlers)
+├── app/                     # Next.js App Router (UI pages + mỏng Route Handlers gọi Services)
 │   ├── page.tsx             # Trang chủ
 │   ├── lessons/[id]/        # Trình chạy bài học 5 bước + Gia sư AI
 │   ├── flashcards/          # Ôn thẻ SRS + Sổ từ + Thêm thẻ
 │   ├── roadmap/             # Lộ trình đầy đủ 4 Chặng (0 → 850+ TOEIC)
 │   ├── unlock/              # Màn hình nhập mã PIN cá nhân
-│   └── api/                 # Server Route Handlers (auth, dashboard, lessons, flashcards, ai/*)
+│   └── api/                 # Server Route Handlers (validate Zod + gọi src/services/)
 ├── components/              # UI components tách nhỏ (lesson steps, flashcard, audio controls, tutor drawer)
-├── content/                 # Giáo trình tách rời khỏi code UI & DB
-│   ├── schema.ts            # Zod schema định nghĩa Stage, Lesson, VocabItem, Exercises, MiniCheck
-│   ├── roadmap.ts           # Cấu trúc mục lục đầy đủ 4 Chặng (Very Easy + Big Step 1–3) & 50 chủ đề 600 từ
+├── services/                # Nghiệp vụ lõi tách khỏi HTTP/Next.js (lessonService, flashcardService, dashboardService)
+├── content/                 # Hệ thống nội dung đa khóa học (Track → Stage → Lesson)
+│   ├── schema.ts            # Zod schema (hỗ trợ trackId, optional audioUrl cho TTS/MP3 tương lai)
+│   ├── repository.ts        # ContentRepository interface (v1: static files; tương lai: DB/CMS)
+│   ├── roadmap.ts           # Cấu trúc Track TOEIC 4 kỹ năng (4 Chặng) & 50 chủ đề 600 từ
 │   ├── stage-1/             # 12 bài A0→A1 (Very Easy TOEIC) + 1 Mini-Check (nội dung đầy đủ cho v1)
-│   └── index.ts             # Truy vấn bài học theo ID / thứ tự chặng
+│   └── index.ts             # Export repository mặc định
 ├── db/
-│   ├── schema.ts            # Drizzle schema (4 bảng, sẵn cột user_id)
+│   ├── schema.ts            # Drizzle schema (6 bảng gọn: users, lesson_progress, flashcards, study_logs, tutor_messages, ai_usage_logs)
 │   └── index.ts             # Khởi tạo libSQL client (hỗ trợ local SQLite & Turso)
 └── lib/
-    ├── auth/                # Passcode cookie signing/verification + getCurrentUserId()
+    ├── auth/                # AuthProvider interface (v1: Passcode + owner user; tương lai: OAuth/BetterAuth/Clerk)
     ├── srs/                 # Thuật toán SRS thuần (pure functions, không phụ thuộc DB/UI)
-    ├── ai/                  # 5 tác vụ Gemini + Zod output parser + fallback an toàn
-    └── audio/               # Client helpers: Web Speech TTS + MediaRecorder (Chrome/iOS Safari)
+    ├── ai/                  # AiTutorProvider interface (v1: Gemini Flash) + Zod parser + fallback + usage logger
+    └── audio/               # Client helpers: ưu tiên phát audioUrl (MP3/CDN tương lai) → fallback Web Speech TTS + MediaRecorder
 ```
 
-**Sẵn sàng mở rộng nhiều người dùng (Public Readiness):**  
-Mọi bảng dữ liệu người dùng đều có cột `user_id` (v1 luôn mang giá trị `'owner'`). Toàn bộ Route Handlers lấy `userId` thông qua đúng 1 hàm `getCurrentUserId()` trong `src/lib/auth/`. Khi mở app cho công chúng, chỉ cần thay lớp `src/lib/auth/` bằng Auth.js / Clerk / Supabase Auth mà không cần sửa schema DB hay logic học tập.
+### 4.3. 5 "Khớp nối mở rộng" (Zero-Rewrite Platform Readiness)
+1. **Đa khóa học / Đa lộ trình (`Track → Stage → Lesson`):** Không hardcode duy nhất TOEIC. `lesson_progress` có `track_id` (v1: `'toeic-4skills'`) và truy xuất nội dung qua `ContentRepository` — sau này thêm khóa *IELTS*, *Giao tiếp công sở*, *Tiếng Anh cho IT*, hoặc chuyển bài học sang Admin CMS/Database mà không sửa giao diện học.
+2. **Đa người dùng & Hồ sơ học tập (`users` + `AuthProvider`):** Toàn bộ dữ liệu học tập gắn `user_id` tham chiếu tới bảng `users` (v1 tự seed 1 bản ghi `owner`). Thay lớp `src/lib/auth/` là lên được hệ thống đăng nhập Google/Email, phân quyền `learner / admin` mà giữ nguyên 100% logic học tập.
+3. **Kiểm soát chi phí AI & Hạn mức người dùng (`AiTutorProvider` + `ai_usage_logs`):** Khi public cho nhiều người dùng, chi phí API AI là rủi ro lớn nhất. Việc ghi log token/lượt gọi AI theo `user_id` và `feature` ngay từ v1 (~10 dòng code) giúp bạn vừa theo dõi mức tiêu thụ của chính mình, vừa là nền sẵn cho giới hạn lượt dùng/ngày hoặc gói Free/Pro về sau, đồng thời dễ đổi/kết hợp nhiều model AI qua `AiTutorProvider`.
+4. **Nâng cấp âm thanh mượt mà (`audioUrl` optional):** Mọi từ vựng, câu nghe, câu tập nói trong schema đều hỗ trợ trường tùy chọn `audioUrl`. Ở v1 dùng Web Speech API miễn phí; khi lên hệ thống chính thức chỉ cần gán link MP3/Cloudflare R2/AI TTS vào `audioUrl` là trình phát tự chuyển sang giọng chuẩn phòng thu.
+5. **Tách lớp nghiệp vụ (`src/services/`):** Toàn bộ luật nghiệp vụ (hoàn thành bài → seed thẻ SRS, tính dashboard, chấm thẻ) nằm ở `src/services/` độc lập với Next.js Route Handlers — dễ kiểm thử tích hợp và sẵn sàng tái sử dụng nếu sau này làm thêm Mobile App (React Native/Flutter) hoặc Admin Dashboard.
 
 ---
 
 ## 5. Mô hình Dữ liệu & Thuật toán SRS
 
-### 5.1. Cơ sở dữ liệu (4 bảng)
+### 5.1. Cơ sở dữ liệu (6 bảng gọn sạch, chuẩn hóa cho mở rộng)
 
-1. **`lesson_progress`**
-   * `id` (text PK), `user_id` (text, default `'owner'`), `lesson_id` (text), `status` (`'not_started' | 'in_progress' | 'completed'`), `current_step` (integer, 1–5), `mini_check_score` (integer nullable), `updated_at` (integer epoch ms), `completed_at` (integer nullable).
-   * Unique index: `(user_id, lesson_id)`.
+1. **`users`**
+   * `id` (text PK, v1 tự seed `'owner'`), `display_name` (text, default `'Bạn'`), `email` (text nullable), `role` (`'owner' | 'learner' | 'admin'`, default `'owner'`), `current_track_id` (text, default `'toeic-4skills'`), `daily_goal_minutes` (integer, default `10`), `created_at` (integer epoch ms).
 
-2. **`flashcards`**
-   * `id` (text PK), `user_id` (text, default `'owner'`), `front_en` (text), `back_vi` (text), `phonetic` (text), `stress_guide` (text nullable), `example_en` (text), `example_vi` (text), `mnemonic_vi` (text nullable), `cefr_level` (text, default `'A1'`), `tags` (text JSON array, ví dụ `["Oxford 3000","TOEIC"]`), `source_lesson_id` (text nullable), `starred` (integer 0/1, default 0).
+2. **`lesson_progress`**
+   * `id` (text PK), `user_id` (text FK → `users.id`), `track_id` (text, default `'toeic-4skills'`), `lesson_id` (text), `status` (`'not_started' | 'in_progress' | 'completed'`), `current_step` (integer, 1–5), `mini_check_score` (integer nullable), `updated_at` (integer epoch ms), `completed_at` (integer nullable).
+   * Unique index: `(user_id, track_id, lesson_id)`.
+
+3. **`flashcards`**
+   * `id` (text PK), `user_id` (text FK → `users.id`), `track_id` (text nullable, default `'toeic-4skills'`), `front_en` (text), `back_vi` (text), `phonetic` (text), `stress_guide` (text nullable), `example_en` (text), `example_vi` (text), `mnemonic_vi` (text nullable), `audio_url` (text nullable), `cefr_level` (text, default `'A1'`), `topic` (text nullable), `tags` (text JSON array, ví dụ `["Oxford 3000","TOEIC"]`), `source_lesson_id` (text nullable), `starred` (integer 0/1, default 0).
    * Trường SRS: `interval_days` (integer, default 0), `ease_factor` (real, default 2.5), `repetitions` (integer, default 0), `next_review_at` (integer epoch ms), `last_reviewed_at` (integer nullable), `created_at` (integer).
    * Index: `(user_id, next_review_at)`. Chống trùng thẻ ở tầng ứng dụng theo `(user_id, front_en.trim().toLowerCase())`.
 
-3. **`study_logs`**
-   * `id` (text PK), `user_id` (text), `date_key` (text `YYYY-MM-DD` theo giờ địa phương gửi từ client, fallback `Asia/Ho_Chi_Minh`), `lessons_done` (integer, default 0), `cards_reviewed` (integer, default 0), `speaking_attempts` (integer, default 0), `writing_attempts` (integer, default 0).
+4. **`study_logs`**
+   * `id` (text PK), `user_id` (text FK → `users.id`), `date_key` (text `YYYY-MM-DD` theo giờ địa phương gửi từ client, fallback `Asia/Ho_Chi_Minh`), `lessons_done` (integer, default 0), `cards_reviewed` (integer, default 0), `speaking_attempts` (integer, default 0), `writing_attempts` (integer, default 0).
    * Unique index: `(user_id, date_key)`.
 
-4. **`tutor_messages`**
-   * `id` (text PK), `user_id` (text), `lesson_id` (text), `role` (`'user' | 'assistant'`), `content` (text), `created_at` (integer).
+5. **`tutor_messages`**
+   * `id` (text PK), `user_id` (text FK → `users.id`), `lesson_id` (text), `role` (`'user' | 'assistant'`), `content` (text), `created_at` (integer).
    * Index: `(user_id, lesson_id, created_at)`.
+
+6. **`ai_usage_logs`**
+   * `id` (text PK), `user_id` (text FK → `users.id`), `feature` (`'tutor' | 'writing' | 'speaking' | 'generate_card' | 'mnemonic'`), `model` (text), `prompt_tokens` (integer nullable), `output_tokens` (integer nullable), `status` (`'ok' | 'error'`), `created_at` (integer epoch ms).
+   * Index: `(user_id, created_at)`.
 
 ### 5.2. Thuật toán SRS (Deterministic, Pure Function)
 Hàm `calculateNextReview(cardState, rating, now)` trong `src/lib/srs/`:
@@ -248,7 +263,7 @@ Hàm `calculateNextReview(cardState, rating, now)` trong `src/lib/srs/`:
   * `PATCH /api/flashcards/[id]` (sửa nội dung, bật/tắt `starred`, lưu `mnemonic_vi`)
   * `DELETE /api/flashcards/[id]`
   * `POST /api/flashcards/[id]/review` (nhận `rating: 'forgot' | 'hard' | 'easy'`, cập nhật lịch SRS & `study_logs`)
-* **AI Endpoints (`gemini-2.5-flash` + Zod structured output):**
+* **AI Endpoints (`AiTutorProvider` → `gemini-2.5-flash` + Zod structured output + tự động ghi `ai_usage_logs`):**
   1. `POST /api/ai/tutor` — Nhận `{ lessonId, step, itemContext, message }` + tối đa 8 tin gần nhất → trả lời tiếng Việt ngắn gọn, khích lệ, không hàn lâm, lưu vào `tutor_messages`.
   2. `POST /api/ai/evaluate-writing` — Nhận `{ prompt, requiredKeywords, userSentence, cefrLevel }` → trả JSON `{ isGood, praiseVi, correctedSentence, tipsVi[] }`.
   3. `POST /api/ai/evaluate-speaking` — Nhận `multipart/form-data` (`audio` file + `targetText` + `taskType: 'read_aloud' | 'respond'`) → gửi inline audio lên Gemini → trả JSON `{ transcript, clarityLevel: 'great' | 'good' | 'try_again', praiseVi, tipsVi[] }` (tối đa 2 góp ý phát âm tập trung vào trọng âm & âm cuối).
@@ -256,7 +271,7 @@ Hàm `calculateNextReview(cardState, rating, now)` trong `src/lib/srs/`:
   5. `POST /api/ai/mnemonic` — Nhận `{ cardId }` → sinh mẹo nhớ tiếng Việt ngắn gọn dễ liên tưởng, lưu thẳng vào `flashcards.mnemonic_vi` và trả về client.
 
 ### 6.2. Xử lý Âm thanh phía Trình duyệt (`src/lib/audio/`)
-* **Nghe phát âm mẫu (TTS):** Dùng `window.speechSynthesis`, tự động chọn giọng theo thứ tự ưu tiên `en-US` → `en-GB` → bất kỳ `en-*`. Hỗ trợ tốc độ `1.0x` (bình thường) và `0.75x` (chậm cho người mới).
+* **Nghe phát âm mẫu (Hybrid Audio Player):** Nếu mục từ/câu có `audioUrl` (cho nâng cấp MP3/CDN/AI TTS tương lai) thì phát bằng `<audio>` với `playbackRate` (`1.0` / `0.75`); nếu không có (mặc định v1) sẽ tự động dùng `window.speechSynthesis`, chọn giọng theo thứ tự `en-US` → `en-GB` → `en-*` với tốc độ `1.0x` và `0.75x`.
 * **Ghi âm tập nói (STT/Audio Capture):** Dùng `MediaRecorder`, tự động dò định dạng hỗ trợ theo thứ tự `audio/webm;codecs=opus` → `audio/webm` → `audio/mp4` (tương thích cả Chrome/Android lẫn iOS Safari). Giới hạn độ dài ghi âm từ `0.5s` đến `15s` và dung lượng tối đa `2MB` trước khi tải lên server.
 
 ---
@@ -279,13 +294,13 @@ Hàm `calculateNextReview(cardState, rating, now)` trong `src/lib/srs/`:
   * 4 màn hình cốt lõi (Trang chủ, Bài học 5 bước + Gia sư AI, Thẻ ghi nhớ SRS + Sổ từ, Lộ trình đầy đủ 4 Chặng) + cổng Passcode tùy chọn.
   * **Chặng 1 hoàn chỉnh:** 12 bài A0→A1 bám sát *Very Easy TOEIC* + 1 bài Mini-Check 4 kỹ năng + từ vựng cốt lõi ghép từ *600 Essential Words* (nội dung biên soạn gốc, sạch bản quyền).
   * Khung mục lục hoàn chỉnh cho Chặng 2, 3, 4 (*Big Step TOEIC 1, 2, 3*) trên Roadmap để sẵn sàng nạp tiếp nội dung theo đúng cùng 1 schema.
-  * Đầy đủ 5 tác vụ Gemini AI, Web Speech TTS (`1.0x` / `0.75x`), và ghi âm tập nói tương thích PC + Mobile.
+  * Đầy đủ 5 tác vụ Gemini AI (kèm ghi log `ai_usage_logs`), Hybrid Audio Player (`audioUrl` fallback Web Speech TTS `1.0x` / `0.75x`), và ghi âm tập nói tương thích PC + Mobile.
+  * Sẵn 5 khớp nối mở rộng hệ thống (`users`, `track_id`, `ContentRepository`, `AuthProvider`, `AiTutorProvider`, `src/services/`) mà không tăng độ phức tạp UI ở v1.
   * PWA cài được lên màn hình chính điện thoại + hỗ trợ SQLite local & Turso cloud sync.
-* **Chưa làm ở v1 (YAGNI — để dành sau khi dùng thực tế ổn định):**
-  * Nội dung chi tiết bài học của Chặng 2, 3, 4 (sẽ nạp nối tiếp vào `src/content/stage-2..4/` ngay sau khi học xong/vững Chặng 1) và đề thi thử Full Test 200 câu.
-  * Đăng ký nhiều tài khoản, thanh toán, bảng xếp hạng xã hội.
-  * Tải lên file PDF để AI tự chuyển hóa thành giáo trình.
-  * Hội thoại nhập vai tự do kéo dài nhiều lượt không theo bài.
+* **Chưa làm ở v1 (YAGNI — mở rộng tự nhiên sau khi dùng thực tế ổn định):**
+  * Nội dung chi tiết bài học của Chặng 2, 3, 4 (nạp nối tiếp vào `src/content/stage-2..4/`), thêm các khóa học mới (IELTS, Giao tiếp, IT English) và đề thi thử Full Test 200 câu.
+  * Giao diện đăng ký nhiều tài khoản OAuth/Email, giới hạn quota/gói trả phí (đã có sẵn nền `users` + `ai_usage_logs` + `AuthProvider`), Admin CMS quản lý khóa học.
+  * Tải lên file PDF để AI tự chuyển hóa thành giáo trình và hội thoại nhập vai tự do nhiều lượt.
 
 ---
 
