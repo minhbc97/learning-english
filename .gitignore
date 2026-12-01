@@ -3,6 +3,7 @@ materials/
 *.zip
 *.rar
 *.7z
+.superpowers/
 
 # Node & Next.js
 node_modules/
