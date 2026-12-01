@@ -243,6 +243,44 @@ describe('AI Provider, Prompts, Zod Fallbacks & Usage Logging', () => {
       expect(() => TutorReplySchema.parse(tutor.data)).not.toThrow();
       expect(tutor.data.replyVi).toContain('he/she/it');
     });
+
+    it('sanitizes truncated fenced JSON without leaking raw JSON and filters empty tipsVi items', async () => {
+      const truncatedClient: GeminiGenerateClient = {
+        generateContent: vi.fn().mockResolvedValue({
+          text: '```json\n{"transcript": "She works", "praiseVi": "Tốt',
+        }),
+      };
+      const truncatedProvider = createGeminiAiProvider(truncatedClient, 'gemini-2.5-flash');
+      const fallbackRes = await truncatedProvider.evaluateSpeaking({
+        targetText: 'She works at an office.',
+        taskType: 'read_aloud',
+        audioBase64: 'AAAA',
+        mimeType: 'audio/webm',
+      });
+      expect(fallbackRes.data.praiseVi).not.toContain('```');
+      expect(fallbackRes.data.praiseVi).not.toContain('{"');
+
+      const emptyTipsClient: GeminiGenerateClient = {
+        generateContent: vi.fn().mockResolvedValue({
+          text: JSON.stringify({
+            isGood: true,
+            praiseVi: 'Câu rất ổn!',
+            correctedSentence: 'I order lunch early.',
+            tipsVi: ['Giữ nguyên thứ tự từ này nhé.', '   ', ''],
+          }),
+        }),
+      };
+      const tipsProvider = createGeminiAiProvider(emptyTipsClient, 'gemini-2.5-flash');
+      const tipsRes = await tipsProvider.evaluateWriting({
+        prompt: 'Viết câu đặt bữa trưa',
+        requiredKeywords: ['order', 'lunch'],
+        userSentence: 'I order lunch early.',
+        cefrLevel: 'A1',
+      });
+      expect(tipsRes.data.isGood).toBe(true);
+      expect(tipsRes.data.praiseVi).toBe('Câu rất ổn!');
+      expect(tipsRes.data.tipsVi).toEqual(['Giữ nguyên thứ tự từ này nhé.']);
+    });
   });
 
   describe('Review Focus #4: Upstream 429 RESOURCE_EXHAUSTED & missing API key', () => {

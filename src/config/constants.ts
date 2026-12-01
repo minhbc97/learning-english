@@ -35,6 +35,16 @@ export const AUDIO_LIMITS = {
     'audio/webm',
     'audio/mp4',
   ] as const,
+  GEMINI_SUPPORTED_AUDIO_MIMES: [
+    'audio/webm',
+    'audio/m4a',
+    'audio/aac',
+    'audio/ogg',
+    'audio/mp3',
+    'audio/mpeg',
+    'audio/wav',
+    'audio/flac',
+  ] as const,
 } as const;
 
 export const AI_CONFIG = {
@@ -49,6 +59,8 @@ export const AI_CONFIG = {
 export const AUTH_CONFIG = {
   SESSION_COOKIE_NAME: 'le_session',
   SESSION_TTL_SECONDS: 60 * 60 * 24 * 30, // 30 days
+  DEV_FALLBACK_SECRET: 'local-dev-auth-secret-change-in-prod',
+  MIN_PRODUCTION_SECRET_LENGTH: 32,
   PUBLIC_PATHS: [
     '/unlock',
     '/api/auth/unlock',

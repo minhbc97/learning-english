@@ -1,6 +1,6 @@
 'use client';
 
-import { type FormEvent, type KeyboardEvent, useMemo, useState } from 'react';
+import { type FormEvent, useMemo, useState } from 'react';
 import {
   CheckCircle2,
   ChevronDown,
@@ -119,13 +119,6 @@ export function FlashcardWorkspace({
 
   function handleFlipCard() {
     setFlipped((prev) => !prev);
-  }
-
-  function handleCardKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      handleFlipCard();
-    }
   }
 
   async function handleToggleStar(card: Flashcard) {
@@ -429,14 +422,7 @@ export function FlashcardWorkspace({
 
         {currentCard ? (
           <div className="space-y-4">
-            <Card
-              role="button"
-              tabIndex={0}
-              aria-pressed={flipped}
-              onClick={handleFlipCard}
-              onKeyDown={handleCardKeyDown}
-              className="min-h-72 cursor-pointer justify-between border-border bg-card shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
+            <Card className="min-h-72 justify-between border-border bg-card shadow-xs">
               <CardHeader className="flex-row items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Badge variant="outline" className="rounded-full font-mono text-xs">
@@ -454,10 +440,7 @@ export function FlashcardWorkspace({
                   variant="ghost"
                   size="icon-sm"
                   aria-label={currentCard.starred ? 'Bỏ đánh dấu sao' : 'Đánh dấu sao'}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    void handleToggleStar(currentCard);
-                  }}
+                  onClick={() => void handleToggleStar(currentCard)}
                   className="rounded-full"
                 >
                   <Star
@@ -473,48 +456,60 @@ export function FlashcardWorkspace({
                 </Button>
               </CardHeader>
 
-              <CardContent className="space-y-5 py-4 text-center">
+              <CardContent className="space-y-4 py-2 text-center">
                 {!flipped ? (
                   <div className="space-y-3">
-                    {direction === 'en-vi' ? (
-                      <>
-                        <p className="font-serif text-3xl font-normal tracking-tight text-foreground">
-                          {currentCard.frontEn}
-                        </p>
-                        {currentCard.phonetic || currentCard.stressGuide ? (
-                          <div className="flex flex-wrap items-center justify-center gap-2">
-                            {currentCard.phonetic ? (
-                              <span className="font-mono text-sm text-muted-foreground">
-                                {currentCard.phonetic}
-                              </span>
-                            ) : null}
-                            {currentCard.stressGuide ? (
-                              <Badge variant="secondary" className="rounded-full font-mono text-xs">
-                                {currentCard.stressGuide}
-                              </Badge>
-                            ) : null}
-                          </div>
-                        ) : null}
-                        <div
-                          className="flex justify-center pt-1"
-                          onClick={(event) => event.stopPropagation()}
-                        >
-                          <AudioPlayButton
-                            text={currentCard.frontEn}
-                            audioUrl={currentCard.audioUrl}
-                            compact
-                          />
+                    <button
+                      type="button"
+                      onClick={handleFlipCard}
+                      aria-pressed={flipped}
+                      className="w-full cursor-pointer rounded-xl px-2 py-4 text-center transition-colors hover:bg-secondary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {direction === 'en-vi' ? (
+                        <div className="space-y-2.5">
+                          <p className="font-serif text-3xl font-normal tracking-tight text-foreground">
+                            {currentCard.frontEn}
+                          </p>
+                          {currentCard.phonetic || currentCard.stressGuide ? (
+                            <div className="flex flex-wrap items-center justify-center gap-2">
+                              {currentCard.phonetic ? (
+                                <span className="font-mono text-sm text-muted-foreground">
+                                  {currentCard.phonetic}
+                                </span>
+                              ) : null}
+                              {currentCard.stressGuide ? (
+                                <Badge variant="secondary" className="rounded-full font-mono text-xs">
+                                  {currentCard.stressGuide}
+                                </Badge>
+                              ) : null}
+                            </div>
+                          ) : null}
                         </div>
-                      </>
-                    ) : (
-                      <p className="font-serif text-2xl font-normal tracking-tight text-foreground">
-                        {currentCard.backVi}
-                      </p>
-                    )}
+                      ) : (
+                        <p className="font-serif text-2xl font-normal tracking-tight text-foreground">
+                          {currentCard.backVi}
+                        </p>
+                      )}
+                    </button>
+
+                    {direction === 'en-vi' ? (
+                      <div className="flex justify-center pt-1">
+                        <AudioPlayButton
+                          text={currentCard.frontEn}
+                          audioUrl={currentCard.audioUrl}
+                          compact
+                        />
+                      </div>
+                    ) : null}
                   </div>
                 ) : (
                   <div className="space-y-4 text-left">
-                    <div className="space-y-1.5 text-center">
+                    <button
+                      type="button"
+                      onClick={handleFlipCard}
+                      aria-pressed={flipped}
+                      className="w-full cursor-pointer space-y-1.5 rounded-xl px-2 py-2 text-center transition-colors hover:bg-secondary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
                       <p className="font-serif text-2xl font-normal tracking-tight text-foreground">
                         {currentCard.frontEn}
                       </p>
@@ -525,23 +520,18 @@ export function FlashcardWorkspace({
                           {currentCard.stressGuide ? ` · ${currentCard.stressGuide}` : ''}
                         </p>
                       ) : null}
-                      <div
-                        className="flex justify-center pt-1"
-                        onClick={(event) => event.stopPropagation()}
-                      >
-                        <AudioPlayButton
-                          text={currentCard.frontEn}
-                          audioUrl={currentCard.audioUrl}
-                          compact
-                        />
-                      </div>
+                    </button>
+
+                    <div className="flex justify-center">
+                      <AudioPlayButton
+                        text={currentCard.frontEn}
+                        audioUrl={currentCard.audioUrl}
+                        compact
+                      />
                     </div>
 
                     {currentCard.exampleEn ? (
-                      <div
-                        className="space-y-1.5 rounded-xl border border-border bg-secondary/60 p-3.5"
-                        onClick={(event) => event.stopPropagation()}
-                      >
+                      <div className="space-y-1.5 rounded-xl border border-border bg-secondary/60 p-3.5">
                         <p className="text-sm font-medium text-foreground">
                           {currentCard.exampleEn}
                         </p>
@@ -559,10 +549,7 @@ export function FlashcardWorkspace({
                       </div>
                     ) : null}
 
-                    <div
-                      className="space-y-2"
-                      onClick={(event) => event.stopPropagation()}
-                    >
+                    <div className="space-y-2">
                       {currentCard.mnemonicVi ? (
                         <div className="rounded-xl border border-border bg-accent p-3.5 text-xs leading-relaxed text-accent-foreground">
                           <span className="font-medium">Mẹo nhớ nhanh: </span>
@@ -598,9 +585,17 @@ export function FlashcardWorkspace({
                 )}
               </CardContent>
 
-              <CardFooter className="justify-center border-t border-border pt-3 text-xs text-muted-foreground">
-                <RotateCw className="mr-1.5 size-3.5" strokeWidth={1.75} aria-hidden="true" />
-                <span>{flipped ? 'Chạm để lật về mặt trước' : VI_COPY.flashcards.flipHint}</span>
+              <CardFooter className="justify-center border-t border-border pt-3">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleFlipCard}
+                  className="text-xs font-normal text-muted-foreground"
+                >
+                  <RotateCw className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  <span>{flipped ? 'Chạm để lật về mặt trước' : VI_COPY.flashcards.flipHint}</span>
+                </Button>
               </CardFooter>
             </Card>
 

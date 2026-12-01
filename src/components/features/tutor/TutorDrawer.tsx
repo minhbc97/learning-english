@@ -136,7 +136,7 @@ export function TutorDrawer({
 
       <SheetContent
         side="right"
-        className="flex h-[100dvh] w-full flex-col gap-0 p-0 sm:max-w-md"
+        className="flex h-[100dvh] w-full max-w-full flex-col gap-0 overflow-x-hidden p-0 sm:max-w-md"
       >
         <SheetHeader className="border-b border-border bg-card px-5 py-4">
           <div className="flex items-center gap-2 pr-6">

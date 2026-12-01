@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { AUDIO_LIMITS } from '@/config/constants';
 import { VI_COPY } from '@/copy/vi';
+import { normalizeGeminiAudioMimeType } from '@/domain/audio/recorder';
 import { ValidationError } from '@/domain/errors';
 import { withApiHandler } from '@/http/handler';
 import { ok } from '@/http/response';
@@ -13,17 +14,18 @@ const SpeakingFieldsSchema = z.object({
   contextPrompt: z.string().trim().min(1).optional(),
 });
 
-function validateAudioFile(entry: FormDataEntryValue | null): File {
+function validateAudioFile(entry: FormDataEntryValue | null): { file: File; mimeType: string } {
   if (!(entry instanceof File) || entry.size <= 0) {
     throw new ValidationError(VI_COPY.errors.audioEmpty);
   }
   if (entry.size > AUDIO_LIMITS.MAX_BYTES) {
     throw new ValidationError(VI_COPY.errors.audioTooLarge);
   }
-  if (!entry.type.toLowerCase().startsWith('audio/')) {
+  const normalizedMime = normalizeGeminiAudioMimeType(entry.type);
+  if (!normalizedMime) {
     throw new ValidationError(VI_COPY.errors.audioInvalidType);
   }
-  return entry;
+  return { file: entry, mimeType: normalizedMime };
 }
 
 export const POST = withApiHandler(async ({ request, user }) => {
@@ -34,7 +36,7 @@ export const POST = withApiHandler(async ({ request, user }) => {
     throw new ValidationError(VI_COPY.errors.validation);
   }
 
-  const audio = validateAudioFile(formData.get('audio'));
+  const { file: audio, mimeType } = validateAudioFile(formData.get('audio'));
   const fields = SpeakingFieldsSchema.parse({
     targetText: formData.get('targetText'),
     taskType: formData.get('taskType'),
@@ -48,7 +50,7 @@ export const POST = withApiHandler(async ({ request, user }) => {
     targetText: fields.targetText,
     taskType: fields.taskType,
     audioBase64,
-    mimeType: audio.type,
+    mimeType,
     dateKey: fields.dateKey,
     contextPrompt: fields.contextPrompt,
   });

@@ -1,14 +1,32 @@
 import { z } from 'zod';
+import { AUTH_CONFIG } from './constants';
 
-const EnvSchema = z.object({
-  GEMINI_API_KEY: z.string().optional().default(''),
-  GEMINI_MODEL: z.string().min(1).optional().default('gemini-2.5-flash'),
-  DATABASE_URL: z.string().min(1).optional().default('file:./local.db'),
-  DATABASE_AUTH_TOKEN: z.string().optional(),
-  APP_PASSCODE: z.string().optional().default(''),
-  AUTH_SECRET: z.string().optional().default('local-dev-auth-secret-change-in-prod'),
-  NODE_ENV: z.enum(['development', 'test', 'production']).optional().default('development'),
-});
+const EnvSchema = z
+  .object({
+    GEMINI_API_KEY: z.string().optional().default(''),
+    GEMINI_MODEL: z.string().min(1).optional().default('gemini-2.5-flash'),
+    DATABASE_URL: z.string().min(1).optional().default('file:./local.db'),
+    DATABASE_AUTH_TOKEN: z.string().optional(),
+    APP_PASSCODE: z.string().optional().default(''),
+    AUTH_SECRET: z.string().optional().default(AUTH_CONFIG.DEV_FALLBACK_SECRET),
+    NODE_ENV: z.enum(['development', 'test', 'production']).optional().default('development'),
+  })
+  .superRefine((env, ctx) => {
+    const passcodeEnabled = env.APP_PASSCODE.trim().length > 0;
+    if (env.NODE_ENV === 'production' && passcodeEnabled) {
+      const secret = env.AUTH_SECRET.trim();
+      if (
+        secret === AUTH_CONFIG.DEV_FALLBACK_SECRET ||
+        secret.length < AUTH_CONFIG.MIN_PRODUCTION_SECRET_LENGTH
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['AUTH_SECRET'],
+          message: `AUTH_SECRET must be explicitly set (>= ${AUTH_CONFIG.MIN_PRODUCTION_SECRET_LENGTH} chars) in production when APP_PASSCODE is enabled.`,
+        });
+      }
+    }
+  });
 
 export type AppEnv = z.infer<typeof EnvSchema>;
 

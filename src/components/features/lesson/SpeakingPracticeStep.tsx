@@ -114,23 +114,32 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
   const startedAtRef = useRef<number>(0);
   const tickIntervalRef = useRef<number | null>(null);
   const autoStopTimeoutRef = useRef<number | null>(null);
+  const unmountedRef = useRef(false);
+  const acquiringMicRef = useRef(false);
 
   useEffect(() => {
+    unmountedRef.current = false;
     setMicSupported(isRecordingSupported());
 
     return () => {
+      unmountedRef.current = true;
       if (tickIntervalRef.current !== null) {
         window.clearInterval(tickIntervalRef.current);
       }
       if (autoStopTimeoutRef.current !== null) {
         window.clearTimeout(autoStopTimeoutRef.current);
       }
-      if (recorderRef.current && recorderRef.current.state !== 'inactive') {
-        try {
-          recorderRef.current.stop();
-        } catch {
-          // Ignore recorder cleanup errors
+      if (recorderRef.current) {
+        recorderRef.current.ondataavailable = null;
+        recorderRef.current.onstop = null;
+        if (recorderRef.current.state !== 'inactive') {
+          try {
+            recorderRef.current.stop();
+          } catch {
+            // Ignore recorder cleanup errors
+          }
         }
+        recorderRef.current = null;
       }
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((track) => track.stop());
@@ -202,18 +211,26 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
   }
 
   async function handleStartRecording() {
+    if (acquiringMicRef.current || recording) {
+      return;
+    }
     if (!isRecordingSupported()) {
       setMicSupported(false);
       setErrorText(VI_COPY.errors.micUnsupported);
       return;
     }
 
+    acquiringMicRef.current = true;
     setErrorText(null);
     setSkipped(false);
     setElapsedSeconds(0);
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (unmountedRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
       streamRef.current = stream;
 
       const preferredMime = pickSupportedAudioMimeType((mime) =>
@@ -238,6 +255,10 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
       recorder.onstop = () => {
         clearTimers();
         releaseStream();
+        if (unmountedRef.current) {
+          chunksRef.current = [];
+          return;
+        }
         setRecording(false);
 
         const durationMs = Date.now() - startedAtRef.current;
@@ -272,6 +293,8 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
       } else {
         setErrorText(VI_COPY.errors.micUnsupported);
       }
+    } finally {
+      acquiringMicRef.current = false;
     }
   }
 

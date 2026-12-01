@@ -130,6 +130,7 @@ export function createGeminiAiProvider(
       if (err instanceof AiUnavailableError) {
         throw err;
       }
+      console.error('[GeminiAiProvider] upstream error:', err);
       throw new AiUnavailableError(VI_COPY.errors.aiUnavailable);
     }
   }

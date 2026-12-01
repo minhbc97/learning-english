@@ -127,6 +127,24 @@ describe('Task 6: Repositories & Domain Services Learning Flow', () => {
         fixedNowMs + 60_000
       );
       expect(summaryAfterSecond.studyDaysCount).toBe(1);
+
+      // Reviewing an already-completed lesson must never downgrade status back to in_progress
+      const reviewStepResult = await services.lessonService.updateLessonProgress(
+        userId,
+        's1-01',
+        { status: 'in_progress', currentStep: 2, dateKey: '2026-12-01' },
+        fixedNowMs + 120_000
+      );
+      expect(reviewStepResult.progress.status).toBe('completed');
+      expect(reviewStepResult.progress.completedAt).toBe(fixedNowMs);
+
+      const summaryAfterReview = await services.dashboardService.getDashboardSummary(
+        userId,
+        APP_DEFAULTS.TRACK_ID,
+        fixedNowMs + 120_000
+      );
+      expect(summaryAfterReview.completedLessonsCount).toBe(1);
+      expect(summaryAfterReview.recommendedLesson?.id).toBe('s1-02');
     });
 
     it('getLessonDetail returns lesson, progress, and recent tutorMessages or throws NotFoundError', async () => {

@@ -321,6 +321,38 @@ describe('Task 7: API Route Handlers', () => {
         }),
       );
     });
+
+    it('normalizes codec-qualified audio/webm;codecs=opus and iOS audio/mp4 before passing to Gemini', async () => {
+      const bytes = new Uint8Array([1, 2, 3, 4]);
+
+      const opusFile = new File([bytes], 'clip.webm', { type: 'audio/webm;codecs=opus' });
+      const opusRes = await postEvaluateSpeaking(
+        createDirectFormDataRequest({
+          audio: opusFile,
+          targetText: 'She works at an office.',
+          taskType: 'read_aloud',
+        }),
+        emptyCtx,
+      );
+      expect(opusRes.status).toBe(200);
+      expect(mockAiProvider.evaluateSpeaking).toHaveBeenLastCalledWith(
+        expect.objectContaining({ mimeType: 'audio/webm' }),
+      );
+
+      const iosFile = new File([bytes], 'clip.m4a', { type: 'audio/mp4' });
+      const iosRes = await postEvaluateSpeaking(
+        createDirectFormDataRequest({
+          audio: iosFile,
+          targetText: 'She works at an office.',
+          taskType: 'read_aloud',
+        }),
+        emptyCtx,
+      );
+      expect(iosRes.status).toBe(200);
+      expect(mockAiProvider.evaluateSpeaking).toHaveBeenLastCalledWith(
+        expect.objectContaining({ mimeType: 'audio/m4a' }),
+      );
+    });
   });
 
   describe('Dashboard & Lessons routes', () => {

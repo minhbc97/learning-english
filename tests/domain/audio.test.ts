@@ -9,6 +9,7 @@ import {
 } from '@/domain/audio/player';
 import {
   isRecordingSupported,
+  normalizeGeminiAudioMimeType,
   pickSupportedAudioMimeType,
   validateRecordingGuard,
 } from '@/domain/audio/recorder';
@@ -294,6 +295,19 @@ describe('browser audio recorder guards (src/domain/audio/recorder)', () => {
         ok: true,
       });
       expect(validateRecordingGuard(4_500, 64_000)).toEqual({ ok: true });
+    });
+  });
+
+  describe('normalizeGeminiAudioMimeType', () => {
+    it('strips codec parameters and maps audio/mp4 to audio/m4a for Gemini compatibility', () => {
+      expect(normalizeGeminiAudioMimeType('audio/webm;codecs=opus')).toBe('audio/webm');
+      expect(normalizeGeminiAudioMimeType('audio/webm')).toBe('audio/webm');
+      expect(normalizeGeminiAudioMimeType('audio/mp4')).toBe('audio/m4a');
+      expect(normalizeGeminiAudioMimeType('audio/mp4; codecs=mp4a.40.2')).toBe('audio/m4a');
+      expect(normalizeGeminiAudioMimeType('AUDIO/OGG;codecs=opus')).toBe('audio/ogg');
+      expect(normalizeGeminiAudioMimeType('audio/wav')).toBe('audio/wav');
+      expect(normalizeGeminiAudioMimeType('text/plain')).toBeNull();
+      expect(normalizeGeminiAudioMimeType('audio/x-unknown-codec')).toBeNull();
     });
   });
 

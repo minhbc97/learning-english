@@ -139,8 +139,10 @@ export function createLessonService(deps: LessonServiceDeps): LessonService {
           : AI_CONFIG.LESSON_TOTAL_STEPS;
       const clampedStep = Math.min(Math.max(1, Math.trunc(input.currentStep)), maxSteps);
 
+      const nextStatus =
+        existing?.status === 'completed' ? 'completed' : input.status;
       const completedAt =
-        input.status === 'completed'
+        nextStatus === 'completed'
           ? (existing?.completedAt ?? nowMs)
           : (existing?.completedAt ?? null);
       const miniCheckScore =
@@ -152,7 +154,7 @@ export function createLessonService(deps: LessonServiceDeps): LessonService {
         userId,
         trackId,
         lessonId,
-        status: input.status,
+        status: nextStatus,
         currentStep: clampedStep,
         miniCheckScore,
         updatedAt: nowMs,

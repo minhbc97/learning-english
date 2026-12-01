@@ -121,7 +121,7 @@ export default async function RoadmapPage() {
                   </CardHeader>
 
                   <CardContent>
-                    <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="grid min-w-0 gap-3 sm:grid-cols-2">
                       {stage.lessons.map((lesson) => {
                         const progressEntry = progressMap.get(lesson.id);
                         const status = progressEntry?.status ?? 'not_started';
@@ -132,10 +132,10 @@ export default async function RoadmapPage() {
                           return (
                             <div
                               key={lesson.id}
-                              className="flex flex-col justify-between gap-2 rounded-xl border border-border bg-secondary/40 p-4"
+                              className="flex min-w-0 flex-col justify-between gap-2 overflow-hidden rounded-xl border border-border bg-secondary/40 p-4"
                             >
-                              <div className="space-y-1.5">
-                                <div className="flex items-center justify-between gap-2">
+                              <div className="min-w-0 space-y-1.5">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
                                   <Badge
                                     variant="outline"
                                     className="rounded-full bg-background font-mono text-xs"
@@ -151,7 +151,7 @@ export default async function RoadmapPage() {
                                   {lesson.titleVi}
                                 </p>
                               </div>
-                              <p className="text-xs text-muted-foreground">
+                              <p className="truncate text-xs text-muted-foreground">
                                 {lesson.grammarFocusEn} · {lesson.vocabTopicEn}
                               </p>
                             </div>
@@ -163,11 +163,11 @@ export default async function RoadmapPage() {
                             key={lesson.id}
                             href={`/lessons/${encodeURIComponent(lesson.id)}`}
                             className={cn(
-                              'group flex flex-col justify-between gap-3 rounded-xl border border-border bg-background p-4 transition-colors hover:border-primary/50 hover:bg-secondary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                              'group flex min-w-0 flex-col justify-between gap-3 overflow-hidden rounded-xl border border-border bg-background p-4 transition-colors hover:border-primary/50 hover:bg-secondary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                               status === 'completed' && 'bg-secondary/30'
                             )}
                           >
-                            <div className="space-y-2">
+                            <div className="min-w-0 space-y-2">
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <Badge variant="secondary" className="rounded-full font-mono text-xs">
                                   {lesson.unitLabel}
@@ -175,7 +175,7 @@ export default async function RoadmapPage() {
 
                                 <span
                                   className={cn(
-                                    'inline-flex items-center gap-1 text-xs font-medium',
+                                    'inline-flex shrink-0 items-center gap-1 text-xs font-medium',
                                     status === 'completed' && 'text-success',
                                     status === 'in_progress' && 'text-primary',
                                     status === 'not_started' && 'text-muted-foreground'
@@ -217,8 +217,8 @@ export default async function RoadmapPage() {
                               </p>
                             </div>
 
-                            <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                              <span className="truncate">
+                            <div className="flex min-w-0 items-center justify-between gap-2 text-xs text-muted-foreground">
+                              <span className="min-w-0 flex-1 truncate">
                                 {lesson.grammarFocusEn} · {lesson.vocabTopicEn}
                               </span>
                               <ArrowRight

@@ -46,6 +46,7 @@ export function fail(err: unknown): NextResponse<ApiErrorBody> {
     );
   }
 
+  console.error('[API] unhandled error:', err);
   return NextResponse.json(
     {
       error: {

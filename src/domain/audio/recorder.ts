@@ -37,6 +37,15 @@ export function validateRecordingGuard(
   return { ok: true };
 }
 
+export function normalizeGeminiAudioMimeType(rawMime: string): string | null {
+  const baseMime = rawMime.split(';')[0]?.trim().toLowerCase() ?? '';
+  if (!baseMime) return null;
+
+  const mapped = baseMime === 'audio/mp4' || baseMime === 'audio/x-m4a' ? 'audio/m4a' : baseMime;
+  const supported = AUDIO_LIMITS.GEMINI_SUPPORTED_AUDIO_MIMES as readonly string[];
+  return supported.includes(mapped) ? mapped : null;
+}
+
 export function isRecordingSupported(): boolean {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') {
     return false;

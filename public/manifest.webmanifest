@@ -4,7 +4,15 @@
   "description": "Ứng dụng tự học tiếng Anh 4 kỹ năng theo lộ trình ngắn 6-8 phút có gia sư AI hỗ trợ và thẻ ghi nhớ SRS.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#faf8f5",
-  "theme_color": "#1d7a5f",
-  "lang": "vi"
+  "background_color": "#faf9f5",
+  "theme_color": "#cc785c",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
