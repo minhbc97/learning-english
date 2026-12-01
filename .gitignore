@@ -1,0 +1,17 @@
+# Local study materials & archives (copyrighted reference books)
+materials/
+*.zip
+*.rar
+*.7z
+
+# Node & Next.js
+node_modules/
+.next/
+out/
+
+# Local DB & env
+*.db
+*.db-journal
+.env
+.env.local
+.env*.local

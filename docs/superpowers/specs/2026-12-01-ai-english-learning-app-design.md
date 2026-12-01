@@ -20,39 +20,93 @@ Xây dựng một ứng dụng Web responsive / PWA (dùng mượt trên cả m�
 ## 2. Phương pháp Sư phạm & Kiến trúc Nội dung
 
 ### 2.1. Khung tham chiếu học thuật & An toàn bản quyền
-Nội dung học được thiết kế bám sát cấu trúc và độ khó của các tài liệu chuẩn thực tế:
-* **Khung cấp độ:** CEFR (**Chặng 1: A1 Nền tảng**, mục tiêu ~0 → 350 TOEIC ở v1; các chặng A2, B1 mở rộng sau).
-* **Từ vựng cốt lõi:** Chọn lọc từ **Oxford 3000 (cấp A1–A2)** kết hợp **600 Essential Words for the TOEIC**, gắn nhãn `cefrLevel` và `tags` (`Oxford 3000`, `TOEIC`) rõ ràng trên từng từ và thẻ ghi nhớ.
-* **Ngữ pháp:** Bám theo trình tự tăng dần của **Essential Grammar in Use (Raymond Murphy)** và lộ trình **Very Easy / Starter TOEIC**, diễn giải lại hoàn toàn bằng tiếng Việt đời thường.
-* **Định dạng bài tập:** Mô phỏng ở quy mô mini cấu trúc **TOEIC 4 kỹ năng**:
-  * *Nghe:* Format TOEIC Part 2 rút gọn (nghe câu hỏi ngắn, chọn câu phản hồi tự nhiên).
-  * *Đọc:* Format TOEIC Part 5 (điền từ ngữ pháp) & Part 7 (đọc tin nhắn/email 2–4 dòng).
-  * *Viết:* Format TOEIC Writing Q1–5 (viết 1 câu hoàn chỉnh dùng 2 từ khóa cho sẵn).
-  * *Nói:* Format TOEIC Speaking Q1–2 (đọc to đoạn ngắn) & Q5–7 (trả lời 1 câu hỏi ngắn).
-* **Nguyên tắc bản quyền:** Toàn bộ câu ví dụ, hội thoại, đoạn đọc và câu hỏi đều được **biên soạn gốc (original)** theo đúng khung chuẩn trên — không sao chép nguyên văn sách thương mại (ETS, Economy, Compass, Barron's...) để đảm bảo 100% an toàn nếu public ứng dụng về sau.
+Nội dung học được thiết kế bám sát trực tiếp lộ trình của **3 bộ sách bạn đã tải về** (lưu tham khảo cục bộ tại `materials/`, không commit lên git) kết hợp mở rộng đủ **4 kỹ năng (Nghe – Nói – Đọc – Viết)**:
+* **Chặng 1 (A0 → A1 | 0 → 350+ TOEIC):** Bám sát **Very Easy TOEIC (12 Units)** + 15 chủ đề đời sống/văn phòng cơ bản trong **600 Essential Words for the TOEIC**.
+* **Chặng 2 (A2 | 350 → 550+ TOEIC):** Bám sát **Big Step TOEIC 1 (11 Units Ngữ pháp & L/R cơ bản)** + nhóm chủ đề Nhân sự & Mua sắm trong **600 Essential Words**.
+* **Chặng 3 (B1 | 550 → 700+ TOEIC):** Bám sát **Big Step TOEIC 2 (15 Units Nghe–Đọc chuyên sâu & Ngữ pháp nâng cao)** + nhóm chủ đề Kinh doanh & Quản trị trong **600 Essential Words**.
+* **Chặng 4 (B1+ / B2 | 700 → 850+ TOEIC):** Bám sát **Big Step TOEIC 3 (Chiến thuật nâng cao & Actual Tests)** + nhóm chủ đề Tài chính & Ngân sách trong **600 Essential Words**.
+* **Song hành cả 4 chặng (Thẻ ghi nhớ):** Toàn bộ **50 chủ đề × 12 từ = 600 Essential Words for the TOEIC**, phân bổ dần theo từng chặng và gắn nhãn `cefrLevel` (`A1`/`A2`/`B1`) + `topic` để người mới không bị ngợp.
+* **Mở rộng đủ 4 kỹ năng trên nền sách 2 kỹ năng:** Vì 3 bộ sách trên tập trung vào Nghe – Đọc (TOEIC L&R), mỗi bài học trong app sẽ giữ khung từ vựng + ngữ pháp + Nghe/Đọc từ sách và **gắn thêm Mini Viết (TOEIC Writing Q1–5) + Mini Nói (TOEIC Speaking Q1–2 & Q5–7)** dùng chính từ vựng và cấu trúc của bài đó.
+* **Nguyên tắc bản quyền:** Toàn bộ câu ví dụ, hội thoại, đoạn đọc và câu hỏi đưa vào mã nguồn app đều được **biên soạn gốc (original)** bám theo đúng chủ điểm ngữ pháp, từ vựng mục tiêu và định dạng đề của 3 bộ sách — không sao chép nguyên văn sách thương mại (và `materials/` + `*.zip` được loại trừ trong `.gitignore`) để an toàn 100% nếu bạn public ứng dụng sau này.
 
 ### 2.2. 5 nguyên tắc biên soạn bắt buộc cho từng bài học
-1. **Học theo cụm ghép câu (Chunks):** Mỗi bài chỉ dạy 4–5 từ/cụm gắn trực tiếp vào 2 mẫu câu khung dùng được ngay.
-2. **Ngữ pháp so sánh Việt – Anh:** Tránh thuật ngữ hàn lâm; mỗi bài chỉ làm rõ **đúng 1 bẫy người Việt hay mắc nhất**.
+1. **Học theo cụm ghép câu (Chunks):** Mỗi bài học ngắn 6–8 phút chỉ tập trung 5–6 từ/cụm gắn trực tiếp vào 2 mẫu câu khung dùng được ngay (với các chủ đề 12 từ của *600 Essential Words*, chia gọn hoặc đưa phần mở rộng vào bộ Thẻ ghi nhớ SRS của bài).
+2. **Ngữ pháp so sánh Việt – Anh:** Tránh thuật ngữ hàn lâm; mỗi bài làm rõ **1 bẫy người Việt hay mắc nhất** + các cặp từ dễ nhầm (đặc sản rất hay của *Very Easy TOEIC* như `affect/effect`, `borrow/lend`, `although/despite`).
 3. **Ôn kiểu xoắn ốc (Spiral):** Bài $N$ chủ động tái sử dụng ít nhất 1–2 từ hoặc mẫu câu của Bài $N-1$ trong phần ví dụ/luyện tập.
-4. **Phát âm thiết kế cho người Việt:** Đánh dấu rõ trọng âm (ví dụ `sched-ULE` / `to-MOR-row`) và ghi chú 1 mẹo phát âm ngắn (âm cuối `/s/`, `/t/`, `/d/`, `/k/` hoặc âm dễ nhầm).
-5. **Ngữ cảnh thực tế của người trưởng thành:** Ưu tiên tình huống đời sống, công sở, làm việc, giao tiếp thường ngày.
+4. **Phát âm thiết kế cho người Việt:** Đánh dấu rõ trọng âm (ví dụ `ap-POINT-ment`, `in-VOYSS`) và ghi chú 1 mẹo phát âm ngắn (âm cuối `/s/`, `/t/`, `/d/`, `/k/` hoặc âm dễ nhầm).
+5. **Ngữ cảnh thực tế của người trưởng thành:** Ưu tiên tình huống đời sống, công sở, làm việc, giao tiếp thường ngày gắn chặt với bối cảnh TOEIC.
 
-### 2.3. Lộ trình Chặng 1 — Nền tảng A1 (v1: 10 bài + 1 bài Mini-Check)
+### 2.3. Lộ trình Đầy đủ 4 Chặng (0 → 850+ TOEIC · Đủ 4 kỹ năng)
 
-| ID | Bài | Chủ đề & Đầu ra thực tế | Mẫu câu lõi | Ngữ pháp (chuẩn Essential Grammar) & Bẫy Việt–Anh |
-|---|---|---|---|---|
-| `a1-01` | Bài 1 | Chào hỏi & giới thiệu công việc | `I'm...`, `I work as...` | Động từ `to be` (`am/is/are`) — tiếng Anh luôn cần cầu nối |
-| `a1-02` | Bài 2 | Thích / không thích & thói quen | `I like...`, `I don't like...`, `I usually...` | Hiện tại đơn phủ định — dùng `don't`, không nói *"I no like"* |
-| `a1-03` | Bài 3 | Giờ giấc & lịch làm việc trong ngày | `At 8 AM, I...`, `In the morning...` | Giới từ thời gian (`at` giờ, `on` ngày, `in` buổi) |
-| `a1-04` | Bài 4 | Gọi đồ uống, ăn trưa & đề nghị lịch sự | `I'd like...`, `Can I have...?` | Phân biệt `I want` vs `I'd like` trong giao tiếp lịch sự |
-| `a1-05` | Bài 5 | Hỏi thông tin cơ bản (Ở đâu / Khi nào / Giá) | `Where is...?`, `What time...?`, `How much...?` | Đảo trật tự trợ động từ trong câu hỏi `Wh-` |
-| `a1-06` | Bài 6 | Nói việc đang làm lúc này (công sở/hàng ngày) | `I'm working on...`, `Right now, I'm...` | Hiện tại tiếp diễn (`am/is/are + V-ing`) vs Hiện tại đơn |
-| `a1-07` | Bài 7 | Nói về đồng nghiệp, gia đình (`He / She`) | `He works...`, `She manages...`, `He doesn't...` | Thêm `-s/-es` & `doesn't` cho ngôi thứ 3 số ít + bật âm `/s/` |
-| `a1-08` | Bài 8 | Vị trí văn phòng, hỏi đường & di chuyển | `It's next to...`, `How do I get to...?` | Giới từ vị trí (`in`, `on`, `at`, `next to`, `across from`) |
-| `a1-09` | Bài 9 | Kế hoạch, lịch hẹn & dự định sắp tới | `I'm going to...`, `I plan to...` | Tương lai gần (`be going to`) & hẹn lịch cơ bản |
-| `a1-10` | Bài 10 | Kể lại việc hôm qua & báo cáo ngắn | `Yesterday, I went / had / finished...` | Quá khứ đơn cơ bản (`-ed` & động từ bất quy tắc phổ biến) |
-| `a1-check` | Mini-Check | Đánh giá tổng hợp 4 kỹ năng Chặng 1 (~6 phút) | Tổng hợp A1 | 2 câu Nghe (Part 2) + 2 câu Đọc (Part 5 & 7) + 1 câu Viết + 1 lượt Nói |
+#### Chặng 1 — Nền tảng A0 → A1 (0 → 350+ TOEIC) · *Bám sát `Very Easy TOEIC` (Triển khai đầy đủ nội dung ở v1)*
+
+| ID | Bài | Ngữ pháp cốt lõi (Very Easy TOEIC) | Bẫy Việt–Anh & Cặp từ dễ nhầm | Chủ đề Từ vựng ghép (600 TOEIC) | Mini 4 kỹ năng |
+|---|---|---|---|---|---|
+| `s1-01` | Unit 1 | **Present Tense** (Thì hiện tại đơn & tiếp diễn) | Cầu nối `am/is/are`; `affect/effect`, `other/another` | *Eating Out / Ordering Lunch* | Nghe hành động (P1/P2) · Đọc P5 · Viết 1 câu · Đọc to |
+| `s1-02` | Unit 2 | **Past Tense** (Thì quá khứ đơn) | Đổi dạng động từ thay vì thêm "đã"; `already/yet`, `quite/quiet` | *General Travel / Hotels* | Nghe P2 · Đọc P5 · Viết kể việc hôm qua · Nói 1 câu |
+| `s1-03` | Unit 3 | **Gerunds & Infinitives** (`V-ing` & `to-V`) | Sau động từ nào dùng `to-V`/`V-ing`; `borrow/lend`, `appointment/promise` | *Shopping / Ordering Supplies* | Nghe P1/P2 · Đọc P5 · Viết câu đề nghị · Nói ngắn |
+| `s1-04` | Unit 4 | **Subject–Verb Agreement** (Hòa hợp Chủ ngữ – Động từ) | Quên `-s` ngôi thứ 3 & chủ ngữ dài; `although/despite`, `beside/besides` | *Office Procedures / Correspondence* | Nghe P2 · Đọc P5 & tin nhắn P7 · Viết · Nói bật `/s/` |
+| `s1-05` | Unit 5 | **Auxiliaries** (Trợ động từ & `can/will/should/must`) | Không chia động từ sau `can/should`; `advice/advise`, `talk/speak` | *Computers / Office Technology* | Nghe P2 · Đọc P5 · Viết câu khuyên/yêu cầu · Nói |
+| `s1-06` | Unit 6 | **Relative Pronouns** (Đại từ quan hệ `who/which/that`) | Nối 2 ý thành 1 câu gọn; `desert/dessert` | *Electronics / Media* | Nghe P2 · Đọc P5/P7 · Viết câu mô tả · Nói |
+| `s1-07` | Unit 7 | **Nouns & Pronouns** (Danh từ & Đại từ) | Danh từ đếm được/không đếm được; `almost/most` | *Selecting a Restaurant / Events* | Nghe P1/P2 · Đọc P5 · Viết · Nói |
+| `s1-08` | Unit 8 | **Adjectives & Adverbs** (Tính từ vs Trạng từ) | Nhầm tính từ & trạng từ `-ly` sau động từ thường | *Airlines / Trains / Car Rentals* | Nghe P2 · Đọc P5 · Viết mô tả lịch trình · Nói |
+| `s1-09` | Unit 9 | **Comparisons** (So sánh hơn & so sánh nhất) | Quên `more`/`-er` và `than` | *Movies / Theater / Music / Museums* | Nghe P2 · Đọc P5/P7 · Viết câu so sánh · Nói |
+| `s1-10` | Unit 10 | **Conjunctions** (Liên từ cơ bản `and/but/because/when`) | Không dùng song song *"Although ... but ..."* | *Doctor's Office / Hospitals / Pharmacy* | Nghe P2 · Đọc P5 · Viết câu ghép · Nói |
+| `s1-11` | Unit 11 | **Modifiers** (Bổ ngữ & phân từ `-ing`/`-ed`) | Phân biệt *boring* vs *bored* | *Dentist's Office / Health Insurance* | Nghe P2 · Đọc P5/P7 · Viết · Nói |
+| `s1-12` | Unit 12 | **Negation** (Phủ định & phủ định ẩn `hardly/never/neither`) | Không dùng phủ định kép; `hear/listen`, `look/seem`, `either/too` | *Cooking as a Career / Ôn tổng Chặng 1* | Nghe P2 · Đọc P5 · Viết câu phủ định · Nói |
+| `s1-check` | Mini-Check 1 | **Đánh giá 4 kỹ năng Chặng 1** (~6–8 phút) | Tổng hợp 12 Units (Very Easy TOEIC Practice) | Ôn 150+ từ Chặng 1 | 2 Nghe + 2 Đọc + 1 Viết + 1 Nói |
+
+---
+
+#### Chặng 2 — Xây chắc nền A2 (350 → 550+ TOEIC) · *Bám sát `Big Step TOEIC 1` (Khung sẵn trên Roadmap, nạp dữ liệu ở đợt mở rộng tiếp theo)*
+
+* **Ngữ pháp & Đọc hiểu (11 bài theo Big Step 1 RC):**
+  1. `s2-01` Gerunds & Infinitives ứng dụng công sở (*600 Words: Job Advertising & Recruiting*)
+  2. `s2-02` Auxiliary Verbs & Yêu cầu lịch sự nơi làm việc (*Applying & Interviewing*)
+  3. `s2-03` Subject–Verb Agreement với cụm danh từ dài (*Hiring & Training*)
+  4. `s2-04` Verb Forms & Hệ thống Thì cơ bản–hoàn thành (*Salaries & Benefits*)
+  5. `s2-05` Participial Forms (`V-ing`/`V-ed`) rút gọn mệnh đề (*Promotions, Pensions & Awards*)
+  6. `s2-06` Pronouns (nhân xưng, sở hữu, phản thân) (*Shipping*)
+  7. `s2-07` Prepositions thời gian, địa điểm & cụm cố định (*Invoices*)
+  8. `s2-08` Conjunctions & Transitions (*Inventory*)
+  9. `s2-09` Relative Clauses nâng cao (*Office Procedures nâng cao*)
+  10. `s2-10` Comparisons & Nhấn mạnh so sánh (*Warranties*)
+  11. `s2-11` Conditionals & Subjunctive cơ bản (*Contracts cơ bản*)
+* **Luyện Nghe–Nói–Viết tích hợp trong từng bài:** Làm quen đủ **Part 1 (Tranh)**, **Part 2 (Wh-/Yes-No/Lựa chọn)**, **Part 3 (Hội thoại ngắn 2 người)**, **Part 4 (Thông báo ngắn)** + Viết câu công sở + Đọc to thông báo.
+* **Mốc kiểm tra:** `s2-check` — Mini-Check 4 kỹ năng A2.
+
+---
+
+#### Chặng 3 — Bứt tốc Trung cấp B1 (550 → 700+ TOEIC) · *Bám sát `Big Step TOEIC 2`*
+
+* **15 bài theo 4 chặng kỹ năng Big Step 2 (lồng ghép ngữ pháp nâng cao + từ vựng Kinh doanh & Quản trị):**
+  * **Nhóm Part 1 & Cụm động từ / Bị động (`s3-01` → `s3-03`):** Công ty, Cuối tuần, Đường phố (*Property & Departments*, *Quality Control*).
+  * **Nhóm Part 2 & Câu hỏi gián tiếp / Phủ định / Câu hỏi đuôi (`s3-04` → `s3-08`):** Where/When/Who, Why/How/What, Which/Trợ động từ, Câu hỏi gián tiếp, Câu hỏi đuôi & lựa chọn (*Marketing*, *Business Planning*, *Conferences*).
+  * **Nhóm Part 3 & Hội thoại công sở dài (`s3-09` → `s3-12`):** Hội họp/Văn phòng, Du lịch/Giải trí, Mua sắm/Nhà hàng, Ngân hàng/Giao thông (*Board Meetings*, *Product Development*, *Renting & Leasing*).
+  * **Nhóm Part 4 & Đọc hiểu email/báo cáo (`s3-13` → `s3-15`):** Thông báo/Quảng cáo, Tin tức/Thời tiết, Tin nhắn ghi âm & Giới thiệu (*Contracts nâng cao*, *Events*).
+* **Mở rộng Viết & Nói:** Trả lời email ngắn 2–3 câu (format TOEIC Writing Q6–7) & trả lời chuỗi 2 câu hỏi liên tiếp (format TOEIC Speaking Q5–7).
+* **Mốc kiểm tra:** `s3-check` — Mini-Check 4 kỹ năng B1.
+
+---
+
+#### Chặng 4 — Thực chiến & Hoàn thiện B1+/B2 (700 → 850+ TOEIC) · *Bám sát `Big Step TOEIC 3`*
+
+* **10 bài chiến thuật chuyên sâu (`s4-01` → `s4-10`) + 4 bài Thực chiến (`s4-test-1` → `s4-test-4`):**
+  * Nghe tránh bẫy đồng âm/paraphrase, câu trả lời gián tiếp Part 2, suy luận ý đồ & biểu đồ Part 3–4.
+  * Ngữ pháp học thuật Part 5–6 (Đảo ngữ, Thức giả định, Từ nối phức hợp) & Đọc đoạn đơn/kép/ba Part 7.
+  * Nhóm từ vựng **Tài chính & Ngân sách** (*Banking, Accounting, Investments, Taxes, Financial Statements*).
+  * Luyện Viết nêu quan điểm ngắn & Nói đề xuất giải pháp (format TOEIC S&W nâng cao).
+
+---
+
+#### Bảng phân bổ 50 chủ đề `600 Essential Words for the TOEIC` vào Thẻ ghi nhớ SRS
+
+| Nhóm chủ đề (Barron's 600) | Số chủ đề | Số từ | Gắn với Chặng |
+|---|---|---|---|
+| Dining Out & Events (31–35) + Travel (36–40) + Entertainment (41–45) + Health (46–50) + Office Issues (6–10) | 25 chủ đề | 300 từ | **Chặng 1** (ưu tiên 150 từ cốt lõi ngay v1) |
+| Personnel (11–15) + Purchasing (16–20) | 10 chủ đề | 120 từ | **Chặng 2** |
+| General Business (1–5) + Management Issues (26–30) | 10 chủ đề | 120 từ | **Chặng 3** |
+| Financing & Budgeting (21–25) | 5 chủ đề | 60 từ | **Chặng 4** |
 
 ---
 
@@ -61,7 +115,7 @@ Nội dung học được thiết kế bám sát cấu trúc và độ khó củ
 ### 3.1. Trang chủ (`/`) — "1 việc duy nhất"
 * Thẻ trung tâm nổi bật: **"Bài học hôm nay (~6–8 phút)"** (tự trỏ tới bài đang dở hoặc bài kế tiếp trong lộ trình).
 * Nút phụ gọn gàng nếu có thẻ đến hạn: **"Ôn nhanh X thẻ ghi nhớ (~1 phút)"**.
-* Thanh tiến độ Chặng 1 (`X/10 bài`) và số ngày học tích lũy (**không phạt, không reset mất tinh thần** khi nghỉ vài ngày).
+* Thanh tiến độ Chặng hiện tại (`X/12 bài` ở Chặng 1) và số ngày học tích lũy (**không phạt, không reset mất tinh thần** khi nghỉ vài ngày).
 
 ### 3.2. Màn hình Bài học (`/lessons/[id]`) — 5 bước ngắn + Gia sư AI
 Mỗi bài gồm 5 bước tuần tự (có thanh tiến trình ở đầu trang, tự lưu bước đang học):
@@ -74,7 +128,7 @@ Mỗi bài gồm 5 bước tuần tự (có thanh tiến trình ở đầu trang
 4. **Bước 4 — Mini Viết với AI (~1.5 phút):** Cho 2 từ khóa + gợi ý ngữ cảnh → người học gõ 1 câu hoàn chỉnh → bấm *"Gửi AI chấm"* → hiển thị: lời khen, câu sửa mượt hơn (nếu cần), và giải thích tối đa 2 điểm bằng tiếng Việt. Có nút *"Thử viết lại"* hoặc *"Tiếp tục"*.
 5. **Bước 5 — Mini Nói với AI (~1.5 phút):** Nghe câu mẫu (hoặc đọc câu hỏi ngắn) → bấm giữ/nhấn mic để ghi âm (tối đa 15 giây) → gửi audio lên Gemini → hiển thị: phần AI nghe được, lời khen điểm đúng, và tối đa 1–2 góp ý phát âm/trọng âm kèm mẹo đọc tiếng Việt. Luôn có lựa chọn *"Gõ câu thay thế"* hoặc *"Bỏ qua bước nói hôm nay"* khi ở nơi ồn.
 * **Hoàn thành bài:** Tự động đánh dấu hoàn thành, cộng nhật ký học trong ngày (dùng `dateKey` theo giờ địa phương của trình duyệt để không bị lệch ngày UTC khi học buổi tối), và **tự động đưa 4–5 từ mới của bài vào bộ Thẻ ghi nhớ SRS** (kiểm tra trùng không phân biệt hoa thường theo `front_en` để tránh tạo thẻ trùng nếu ôn lại bài hoặc đã tự thêm trước đó).
-* **Bài Mini-Check cuối chặng (`/lessons/a1-check`):** Dùng chung route `/lessons/[id]` nhưng nhận diện `kind: 'mini_check'` để chạy luồng đánh giá 4 bước gọn (Nghe → Đọc → Viết → Nói) và lưu kết quả tổng quan vào `lesson_progress.mini_check_score`.
+* **Bài Mini-Check cuối chặng (`/lessons/s1-check`):** Dùng chung route `/lessons/[id]` nhưng nhận diện `kind: 'mini_check'` để chạy luồng đánh giá 4 bước gọn (Nghe → Đọc → Viết → Nói) và lưu kết quả tổng quan vào `lesson_progress.mini_check_score`.
 * **Ngăn kéo "Hỏi gia sư AI" (có mặt ở cả 5 bước):** Nút nổi gọn ở góc màn hình. Mở ra gồm 3 nút hỏi nhanh 1 chạm (*"Giải thích lại dễ hiểu hơn"*, *"Cho thêm 2 ví dụ công sở/đời thường"*, *"Mẹo nhớ từ/cấu trúc này"*) và ô gõ câu hỏi tiếng Việt. Context bài + bước hiện tại được tự động đính kèm vào request.
 
 ### 3.3. Thẻ ghi nhớ & Sổ từ (`/flashcards`)
@@ -93,7 +147,9 @@ Hai tab gọn gàng trên cùng 1 trang:
   * Form **Thêm thẻ mới:** Nhập 1 từ hoặc cụm tiếng Anh → bấm **"AI điền hộ"** → tự điền nghĩa tiếng Việt, phiên âm/trọng âm, ví dụ, nhãn `cefr_level` để kiểm tra lại rồi lưu.
 
 ### 3.4. Lộ trình (`/roadmap`)
-* Hiển thị danh sách toàn bộ Chặng 1 (10 bài + Mini-Check) kèm trạng thái (`Chưa học` / `Đang học ở bước X` / `Đã hoàn thành`), chủ đề và nhãn ngữ pháp. Bấm vào bất kỳ bài nào để học hoặc ôn lại.
+* Hiển thị trọn vẹn **4 Chặng (0 → 850+ TOEIC)** bám sát *Very Easy TOEIC* và *Big Step TOEIC 1, 2, 3*:
+  * **Chặng 1 (12 bài + Mini-Check 1):** Sẵn sàng học ngay, hiển thị trạng thái từng bài (`Chưa học` / `Đang học ở bước X` / `Đã hoàn thành`), chủ điểm ngữ pháp và chủ đề từ vựng. Bấm vào bất kỳ bài nào để học hoặc ôn lại.
+  * **Chặng 2, 3, 4:** Hiển thị đầy đủ khung mục lục các bài học và mục tiêu điểm số với nhãn *"Đang chuẩn bị nội dung"* để người học thấy rõ toàn cảnh hành trình; khi nạp thêm dữ liệu vào `src/content/stage-2..4/` là tự động mở khóa học ngay mà không phải sửa code UI.
 
 ### 3.5. Cổng mở khóa cá nhân (`/unlock`)
 * Chỉ kích hoạt khi biến môi trường `APP_PASSCODE` được cấu hình (trên production). Khi chạy local dev không đặt `APP_PASSCODE`, app mở thẳng vào Trang chủ không cần đăng nhập.
@@ -118,13 +174,14 @@ src/
 │   ├── page.tsx             # Trang chủ
 │   ├── lessons/[id]/        # Trình chạy bài học 5 bước + Gia sư AI
 │   ├── flashcards/          # Ôn thẻ SRS + Sổ từ + Thêm thẻ
-│   ├── roadmap/             # Lộ trình Chặng 1
+│   ├── roadmap/             # Lộ trình đầy đủ 4 Chặng (0 → 850+ TOEIC)
 │   ├── unlock/              # Màn hình nhập mã PIN cá nhân
 │   └── api/                 # Server Route Handlers (auth, dashboard, lessons, flashcards, ai/*)
 ├── components/              # UI components tách nhỏ (lesson steps, flashcard, audio controls, tutor drawer)
 ├── content/                 # Giáo trình tách rời khỏi code UI & DB
-│   ├── schema.ts            # Zod schema định nghĩa Lesson, VocabItem, Exercises, MiniCheck
-│   ├── stage-1/             # 10 bài A1 + 1 Mini-Check (dữ liệu TypeScript có kiểm kiểu chặt)
+│   ├── schema.ts            # Zod schema định nghĩa Stage, Lesson, VocabItem, Exercises, MiniCheck
+│   ├── roadmap.ts           # Cấu trúc mục lục đầy đủ 4 Chặng (Very Easy + Big Step 1–3) & 50 chủ đề 600 từ
+│   ├── stage-1/             # 12 bài A0→A1 (Very Easy TOEIC) + 1 Mini-Check (nội dung đầy đủ cho v1)
 │   └── index.ts             # Truy vấn bài học theo ID / thứ tự chặng
 ├── db/
 │   ├── schema.ts            # Drizzle schema (4 bảng, sẵn cột user_id)
@@ -219,13 +276,14 @@ Hàm `calculateNextReview(cardState, rating, now)` trong `src/lib/srs/`:
 ## 8. Phạm vi v1 (In-Scope vs Out-of-Scope)
 
 * **Trong phạm vi v1:**
-  * 4 màn hình cốt lõi (Trang chủ, Bài học 5 bước + Gia sư AI, Thẻ ghi nhớ SRS + Sổ từ, Lộ trình) + cổng Passcode tùy chọn.
-  * Chặng 1 hoàn chỉnh: **10 bài A1 nền tảng + 1 bài Mini-Check 4 kỹ năng** (nội dung gốc chuẩn hóa theo CEFR/Oxford 3000/TOEIC).
+  * 4 màn hình cốt lõi (Trang chủ, Bài học 5 bước + Gia sư AI, Thẻ ghi nhớ SRS + Sổ từ, Lộ trình đầy đủ 4 Chặng) + cổng Passcode tùy chọn.
+  * **Chặng 1 hoàn chỉnh:** 12 bài A0→A1 bám sát *Very Easy TOEIC* + 1 bài Mini-Check 4 kỹ năng + từ vựng cốt lõi ghép từ *600 Essential Words* (nội dung biên soạn gốc, sạch bản quyền).
+  * Khung mục lục hoàn chỉnh cho Chặng 2, 3, 4 (*Big Step TOEIC 1, 2, 3*) trên Roadmap để sẵn sàng nạp tiếp nội dung theo đúng cùng 1 schema.
   * Đầy đủ 5 tác vụ Gemini AI, Web Speech TTS (`1.0x` / `0.75x`), và ghi âm tập nói tương thích PC + Mobile.
   * PWA cài được lên màn hình chính điện thoại + hỗ trợ SQLite local & Turso cloud sync.
 * **Chưa làm ở v1 (YAGNI — để dành sau khi dùng thực tế ổn định):**
+  * Nội dung chi tiết bài học của Chặng 2, 3, 4 (sẽ nạp nối tiếp vào `src/content/stage-2..4/` ngay sau khi học xong/vững Chặng 1) và đề thi thử Full Test 200 câu.
   * Đăng ký nhiều tài khoản, thanh toán, bảng xếp hạng xã hội.
-  * Chặng 2 (A2) & Chặng 3 (B1) và đề thi thử TOEIC Full Test 200 câu.
   * Tải lên file PDF để AI tự chuyển hóa thành giáo trình.
   * Hội thoại nhập vai tự do kéo dài nhiều lượt không theo bài.
 
@@ -235,7 +293,7 @@ Hàm `calculateNextReview(cardState, rating, now)` trong `src/lib/srs/`:
 
 1. **Unit Tests (Vitest):**
    * `src/lib/srs/`: Kiểm thử đầy đủ các nhánh `forgot`, `hard`, `easy`, giới hạn `ease_factor`, trần `60 ngày`, và tính mốc đầu ngày.
-   * `src/content/`: Validate toàn bộ 10 bài học + Mini-Check qua Zod schema (đảm bảo đủ 4–5 từ vựng, có ngữ pháp, có đủ 4 kỹ năng Nghe/Đọc/Viết/Nói, không trùng ID).
+   * `src/content/`: Validate toàn bộ 12 bài Chặng 1 + Mini-Check + metadata 4 Chặng qua Zod schema (đảm bảo đủ 4–6 từ vựng, có ngữ pháp, có đủ 4 kỹ năng Nghe/Đọc/Viết/Nói, không trùng ID).
    * `src/lib/ai/`: Kiểm thử parser & fallback với mock Gemini responses (JSON chuẩn, JSON bọc markdown fence, JSON lỗi, lỗi mạng) — không tốn API quota.
    * `src/lib/auth/`: Kiểm thử tạo/xác thực cookie ký HMAC và kiểm tra passcode.
 2. **Integration Tests (API + SQLite test DB):**
