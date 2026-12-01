@@ -3,9 +3,10 @@
 Tài liệu quy ước chung cho mọi coding agent (Antigravity, Claude Code, Codex qua `agent-hub`) và reviewer (`open-codereview`) khi làm việc trên repository này.
 
 ## 1. Tài liệu nguồn bắt buộc đọc trước khi code
-1. **Design Spec:** `docs/superpowers/specs/2026-12-01-ai-english-learning-app-design.md`
-2. **FE & BE Design System:** `docs/DESIGN_SYSTEM.md`
-3. **Implementation Plan:** `docs/superpowers/plans/2026-12-01-ai-english-learning-app-v1.md`
+1. **Visual Design System (`getdesign.md` — Claude editorial):** `DESIGN.md` (root repo)
+2. **FE & BE Architecture Rules:** `docs/DESIGN_SYSTEM.md`
+3. **Design Spec:** `docs/superpowers/specs/2026-12-01-ai-english-learning-app-design.md`
+4. **Implementation Plan:** `docs/superpowers/plans/2026-12-01-ai-english-learning-app-v1.md`
 
 ## 2. Luật bất di bất dịch (Hard Rules)
 - **Cấm fix cứng (No Hardcoding):**

@@ -1,30 +1,31 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Single source of truth synced from ./DESIGN.md (getdesign.md: claude) */
 :root {
-  --background: oklch(0.985 0.006 85);
-  --foreground: oklch(0.21 0.015 255);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.015 255);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.015 255);
-  --primary: oklch(0.47 0.12 162);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.945 0.012 85);
-  --secondary-foreground: oklch(0.21 0.015 255);
-  --muted: oklch(0.955 0.008 85);
-  --muted-foreground: oklch(0.5 0.015 255);
-  --accent: oklch(0.95 0.04 82);
-  --accent-foreground: oklch(0.32 0.08 65);
-  --success: oklch(0.52 0.13 155);
-  --success-foreground: oklch(0.99 0 0);
-  --warning: oklch(0.68 0.14 72);
-  --warning-foreground: oklch(0.22 0.04 65);
-  --destructive: oklch(0.57 0.19 25);
-  --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.9 0.008 85);
-  --input: oklch(0.88 0.01 85);
-  --ring: oklch(0.47 0.12 162);
+  --background: #faf9f5;
+  --foreground: #141413;
+  --card: #ffffff;
+  --card-foreground: #141413;
+  --popover: #ffffff;
+  --popover-foreground: #141413;
+  --primary: #cc785c;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f0e8;
+  --secondary-foreground: #252523;
+  --muted: #efe9de;
+  --muted-foreground: #6c6a64;
+  --accent: #f5f0e8;
+  --accent-foreground: #a9583e;
+  --success: #3e8e56;
+  --success-foreground: #ffffff;
+  --warning: #b8860b;
+  --warning-foreground: #141413;
+  --destructive: #c64545;
+  --destructive-foreground: #ffffff;
+  --border: #e6dfd8;
+  --input: #e6dfd8;
+  --ring: #cc785c;
   --radius: 0.75rem;
 }
 
@@ -57,6 +58,7 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-lora), Georgia, serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
