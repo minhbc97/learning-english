@@ -9,6 +9,7 @@ materials/
 node_modules/
 .next/
 out/
+*.tsbuildinfo
 
 # Local DB & env
 *.db
