@@ -1,7 +1,7 @@
 'use client';
 
 import { type FormEvent, useState } from 'react';
-import { Loader2, Lock } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -11,6 +11,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 import { VI_COPY } from '@/copy/vi';
 
 export default function UnlockPage() {
@@ -96,15 +97,16 @@ export default function UnlockPage() {
               disabled={submitting || !passcode.trim()}
               className="min-h-11 w-full touch-manipulation active:scale-[0.99]"
             >
-              {submitting ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" strokeWidth={1.75} aria-hidden="true" />
-                  <span>{VI_COPY.unlock.submitting}</span>
-                </>
-              ) : (
-                <span>{VI_COPY.unlock.submit}</span>
-              )}
+              <span className={submitting ? 'animate-pulse' : undefined}>
+                {submitting ? VI_COPY.unlock.submitting : VI_COPY.unlock.submit}
+              </span>
             </Button>
+
+            {submitting ? (
+              <div aria-live="polite" className="space-y-2 pt-1">
+                <Skeleton className="h-2 w-full rounded-full" />
+              </div>
+            ) : null}
           </form>
         </CardContent>
       </Card>

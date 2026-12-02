@@ -261,19 +261,24 @@ describe('Auth routes & Edge middleware', () => {
 
   it('rejects default or short AUTH_SECRET in production when APP_PASSCODE is set', async () => {
     const { getEnv } = await import('@/config/env');
-    process.env.NODE_ENV = 'production';
+    const prevNodeEnv = process.env.NODE_ENV;
+    Object.assign(process.env, { NODE_ENV: 'production' });
     process.env.APP_PASSCODE = TEST_PASSCODE;
     delete process.env.AUTH_SECRET;
 
-    expect(() => getEnv()).toThrow();
+    try {
+      expect(() => getEnv()).toThrow();
 
-    process.env.AUTH_SECRET = 'short-secret';
-    expect(() => getEnv()).toThrow();
+      process.env.AUTH_SECRET = 'short-secret';
+      expect(() => getEnv()).toThrow();
 
-    process.env.AUTH_SECRET = 'local-dev-auth-secret-change-in-prod';
-    expect(() => getEnv()).toThrow();
+      process.env.AUTH_SECRET = 'local-dev-auth-secret-change-in-prod';
+      expect(() => getEnv()).toThrow();
 
-    process.env.AUTH_SECRET = 'prod-secret-with-at-least-32-secure-characters-9999';
-    expect(getEnv().AUTH_SECRET).toBe('prod-secret-with-at-least-32-secure-characters-9999');
+      process.env.AUTH_SECRET = 'prod-secret-with-at-least-32-secure-characters-9999';
+      expect(getEnv().AUTH_SECRET).toBe('prod-secret-with-at-least-32-secure-characters-9999');
+    } finally {
+      Object.assign(process.env, { NODE_ENV: prevNodeEnv });
+    }
   });
 });

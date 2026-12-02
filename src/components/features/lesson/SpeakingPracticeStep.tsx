@@ -6,7 +6,6 @@ import {
   ChevronDown,
   ChevronUp,
   Keyboard,
-  Loader2,
   Mic,
   SkipForward,
   Sparkles,
@@ -24,6 +23,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { APP_DEFAULTS, AUDIO_LIMITS } from '@/config/constants';
 import type { SpeakingPrompt } from '@/content/schema';
@@ -33,6 +33,10 @@ import {
   pickSupportedAudioMimeType,
   validateRecordingGuard,
 } from '@/domain/audio/recorder';
+import {
+  useEvaluateSpeakingMutation,
+  useEvaluateWritingMutation,
+} from '@/hooks/useLearningQueries';
 import type { SpeakingEvaluation, WritingEvaluation } from '@/providers/ai/schemas';
 import { cn } from '@/lib/utils';
 
@@ -44,16 +48,6 @@ export type SpeakingOutcome =
 interface SpeakingPracticeStepProps {
   prompt: SpeakingPrompt;
   onEvaluated?: (outcome: SpeakingOutcome) => void;
-}
-
-interface SpeakingApiResponse {
-  data?: SpeakingEvaluation;
-  error?: { code?: string; message?: string };
-}
-
-interface WritingFallbackApiResponse {
-  data?: WritingEvaluation;
-  error?: { code?: string; message?: string };
 }
 
 const MAX_RECORDING_SECONDS = Math.round(AUDIO_LIMITS.MAX_DURATION_MS / 1000);
@@ -97,16 +91,19 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
   const [micSupported, setMicSupported] = useState(true);
   const [recording, setRecording] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
-  const [evaluating, setEvaluating] = useState(false);
   const [errorText, setErrorText] = useState<string | null>(null);
   const [speakingFeedback, setSpeakingFeedback] = useState<SpeakingEvaluation | null>(null);
 
   const [showSample, setShowSample] = useState(false);
   const [showFallbackInput, setShowFallbackInput] = useState(false);
   const [fallbackText, setFallbackText] = useState('');
-  const [fallbackSubmitting, setFallbackSubmitting] = useState(false);
   const [fallbackFeedback, setFallbackFeedback] = useState<WritingEvaluation | null>(null);
   const [skipped, setSkipped] = useState(false);
+
+  const evaluateSpeakingMutation = useEvaluateSpeakingMutation();
+  const evaluateFallbackMutation = useEvaluateWritingMutation();
+  const evaluating = evaluateSpeakingMutation.isPending;
+  const fallbackSubmitting = evaluateFallbackMutation.isPending;
 
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -174,7 +171,6 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
       return;
     }
 
-    setEvaluating(true);
     setErrorText(null);
 
     try {
@@ -186,27 +182,17 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
       formData.append('dateKey', getBrowserDateKey());
       formData.append('contextPrompt', prompt.instructionVi);
 
-      const response = await fetch('/api/ai/evaluate-speaking', {
-        method: 'POST',
-        body: formData,
-      });
+      const data = await evaluateSpeakingMutation.mutateAsync(formData);
+      if (unmountedRef.current) return;
 
-      const payload = (await response.json().catch(() => null)) as SpeakingApiResponse | null;
-      if (!response.ok || !payload?.data) {
-        const message = payload?.error?.message ?? VI_COPY.errors.aiUnavailable;
-        setErrorText(message);
-        toast.error(message);
-        return;
-      }
-
-      setSpeakingFeedback(payload.data);
+      setSpeakingFeedback(data);
       setSkipped(false);
-      onEvaluated?.({ kind: 'audio', clarityLevel: payload.data.clarityLevel });
-    } catch {
-      setErrorText(VI_COPY.errors.aiUnavailable);
-      toast.error(VI_COPY.errors.aiUnavailable);
-    } finally {
-      setEvaluating(false);
+      onEvaluated?.({ kind: 'audio', clarityLevel: data.clarityLevel });
+    } catch (error) {
+      if (unmountedRef.current) return;
+      const message = error instanceof Error ? error.message : VI_COPY.errors.aiUnavailable;
+      setErrorText(message);
+      toast.error(message);
     }
   }
 
@@ -309,40 +295,26 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
     const trimmed = fallbackText.trim();
     if (!trimmed || fallbackSubmitting) return;
 
-    setFallbackSubmitting(true);
     setErrorText(null);
 
     try {
-      const response = await fetch('/api/ai/evaluate-writing', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          prompt: `${prompt.instructionVi} — Nội dung mẫu: ${prompt.targetText}`,
-          requiredKeywords: [],
-          userSentence: trimmed,
-          cefrLevel: APP_DEFAULTS.DEFAULT_CEFR_LEVEL,
-          dateKey: getBrowserDateKey(),
-        }),
+      const data = await evaluateFallbackMutation.mutateAsync({
+        prompt: `${prompt.instructionVi} — Nội dung mẫu: ${prompt.targetText}`,
+        requiredKeywords: [],
+        userSentence: trimmed,
+        cefrLevel: APP_DEFAULTS.DEFAULT_CEFR_LEVEL,
+        dateKey: getBrowserDateKey(),
       });
+      if (unmountedRef.current) return;
 
-      const payload = (await response
-        .json()
-        .catch(() => null)) as WritingFallbackApiResponse | null;
-      if (!response.ok || !payload?.data) {
-        const message = payload?.error?.message ?? VI_COPY.errors.aiUnavailable;
-        setErrorText(message);
-        toast.error(message);
-        return;
-      }
-
-      setFallbackFeedback(payload.data);
+      setFallbackFeedback(data);
       setSkipped(false);
-      onEvaluated?.({ kind: 'typed', isGood: payload.data.isGood });
-    } catch {
-      setErrorText(VI_COPY.errors.aiUnavailable);
-      toast.error(VI_COPY.errors.aiUnavailable);
-    } finally {
-      setFallbackSubmitting(false);
+      onEvaluated?.({ kind: 'typed', isGood: data.isGood });
+    } catch (error) {
+      if (unmountedRef.current) return;
+      const message = error instanceof Error ? error.message : VI_COPY.errors.aiUnavailable;
+      setErrorText(message);
+      toast.error(message);
     }
   }
 
@@ -426,25 +398,23 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
                   type="button"
                   disabled={evaluating || !micSupported}
                   onClick={() => void handleStartRecording()}
-                  className="min-h-12 w-full sm:w-auto sm:px-6"
+                  className="min-h-12 w-full touch-manipulation active:scale-[0.99] sm:w-auto sm:px-6"
                 >
-                  {evaluating ? (
-                    <Loader2
-                      className="size-4 animate-spin"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <Mic className="size-4" strokeWidth={1.75} aria-hidden="true" />
-                  )}
-                  <span>{evaluating ? 'AI đang nghe và góp ý...' : VI_COPY.lesson.speakingStart}</span>
+                  <Mic
+                    className={cn('size-4', evaluating && 'animate-pulse')}
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                  <span className={cn(evaluating && 'animate-pulse')}>
+                    {evaluating ? 'AI đang nghe và góp ý...' : VI_COPY.lesson.speakingStart}
+                  </span>
                 </Button>
               ) : (
                 <Button
                   type="button"
                   variant="destructive"
                   onClick={handleStopRecording}
-                  className="min-h-12 w-full sm:w-auto sm:px-6"
+                  className="min-h-12 w-full touch-manipulation active:scale-[0.99] sm:w-auto sm:px-6"
                 >
                   <Square className="size-4" strokeWidth={1.75} aria-hidden="true" />
                   <span>{VI_COPY.lesson.speakingStop}</span>
@@ -524,14 +494,16 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
                 type="submit"
                 size="sm"
                 disabled={fallbackSubmitting || !fallbackText.trim()}
-                className="min-h-10"
+                className="min-h-10 touch-manipulation active:scale-[0.99]"
               >
-                {fallbackSubmitting ? (
-                  <Loader2 className="size-4 animate-spin" strokeWidth={1.75} aria-hidden="true" />
-                ) : (
-                  <Sparkles className="size-4" strokeWidth={1.75} aria-hidden="true" />
-                )}
-                <span>{fallbackSubmitting ? 'AI đang xem...' : 'Gửi câu thay thế'}</span>
+                <Sparkles
+                  className={cn('size-4', fallbackSubmitting && 'animate-pulse')}
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <span className={cn(fallbackSubmitting && 'animate-pulse')}>
+                  {fallbackSubmitting ? 'AI đang xem...' : 'Gửi câu thay thế'}
+                </span>
               </Button>
             </form>
           ) : null}
@@ -545,7 +517,32 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
         </CardContent>
       </Card>
 
-      {speakingFeedback ? (
+      {evaluating ? (
+        <Card
+          aria-live="polite"
+          aria-label="AI đang nghe và góp ý phát âm"
+          className="border-border bg-card shadow-xs"
+        >
+          <CardHeader className="space-y-3">
+            <Skeleton className="h-6 w-40 rounded-full" />
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-4/5" />
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2 rounded-xl border border-border bg-secondary/60 p-3.5">
+              <Skeleton className="h-3 w-32" />
+              <Skeleton className="h-4 w-11/12" />
+            </div>
+            <div className="space-y-2">
+              <Skeleton className="h-3 w-36" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-3/4" />
+            </div>
+          </CardContent>
+        </Card>
+      ) : speakingFeedback ? (
         <Card className="border-border bg-card shadow-xs">
           <CardHeader className="space-y-2">
             <Badge
@@ -585,7 +582,25 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
         </Card>
       ) : null}
 
-      {fallbackFeedback ? (
+      {fallbackSubmitting ? (
+        <Card
+          aria-live="polite"
+          aria-label="AI đang chấm câu thay thế"
+          className="border-border bg-card shadow-xs"
+        >
+          <CardHeader className="space-y-3">
+            <Skeleton className="h-6 w-36 rounded-full" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-3/4" />
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="space-y-2 rounded-xl border border-border bg-secondary/60 p-3.5">
+              <Skeleton className="h-3 w-28" />
+              <Skeleton className="h-4 w-11/12" />
+            </div>
+          </CardContent>
+        </Card>
+      ) : fallbackFeedback ? (
         <Card className="border-border bg-card shadow-xs">
           <CardHeader className="space-y-2">
             <Badge variant="secondary" className="rounded-full bg-success/15 text-success">

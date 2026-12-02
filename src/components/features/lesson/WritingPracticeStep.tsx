@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Loader2,
   PenLine,
   RotateCcw,
   Sparkles,
@@ -23,9 +22,11 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import type { CefrLevel, WritingPrompt } from '@/content/schema';
 import { VI_COPY } from '@/copy/vi';
+import { useEvaluateWritingMutation } from '@/hooks/useLearningQueries';
 import type { WritingEvaluation } from '@/providers/ai/schemas';
 import { cn } from '@/lib/utils';
 
@@ -33,14 +34,6 @@ interface WritingPracticeStepProps {
   prompt: WritingPrompt;
   cefrLevel: CefrLevel;
   onEvaluated?: (evaluation: WritingEvaluation) => void;
-}
-
-interface WritingApiResponse {
-  data?: WritingEvaluation;
-  error?: {
-    code?: string;
-    message?: string;
-  };
 }
 
 function getBrowserDateKey(): string {
@@ -57,10 +50,12 @@ export function WritingPracticeStep({
   onEvaluated,
 }: WritingPracticeStepProps) {
   const [sentence, setSentence] = useState('');
-  const [submitting, setSubmitting] = useState(false);
   const [evaluation, setEvaluation] = useState<WritingEvaluation | null>(null);
   const [errorText, setErrorText] = useState<string | null>(null);
   const [showSample, setShowSample] = useState(false);
+
+  const evaluateWritingMutation = useEvaluateWritingMutation();
+  const submitting = evaluateWritingMutation.isPending;
 
   const normalizedSentence = sentence.toLowerCase();
 
@@ -69,37 +64,23 @@ export function WritingPracticeStep({
     const trimmed = sentence.trim();
     if (!trimmed || submitting) return;
 
-    setSubmitting(true);
     setErrorText(null);
 
     try {
-      const response = await fetch('/api/ai/evaluate-writing', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          prompt: `${prompt.promptVi} — ${prompt.contextEn}`,
-          requiredKeywords: [...prompt.requiredKeywords],
-          userSentence: trimmed,
-          cefrLevel,
-          dateKey: getBrowserDateKey(),
-        }),
+      const data = await evaluateWritingMutation.mutateAsync({
+        prompt: `${prompt.promptVi} — ${prompt.contextEn}`,
+        requiredKeywords: [...prompt.requiredKeywords],
+        userSentence: trimmed,
+        cefrLevel,
+        dateKey: getBrowserDateKey(),
       });
 
-      const payload = (await response.json().catch(() => null)) as WritingApiResponse | null;
-      if (!response.ok || !payload?.data) {
-        const message = payload?.error?.message ?? VI_COPY.errors.aiUnavailable;
-        setErrorText(message);
-        toast.error(message);
-        return;
-      }
-
-      setEvaluation(payload.data);
-      onEvaluated?.(payload.data);
-    } catch {
-      setErrorText(VI_COPY.errors.aiUnavailable);
-      toast.error(VI_COPY.errors.aiUnavailable);
-    } finally {
-      setSubmitting(false);
+      setEvaluation(data);
+      onEvaluated?.(data);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : VI_COPY.errors.aiUnavailable;
+      setErrorText(message);
+      toast.error(message);
     }
   }
 
@@ -179,14 +160,16 @@ export function WritingPracticeStep({
               <Button
                 type="submit"
                 disabled={submitting || !sentence.trim()}
-                className="min-h-11 flex-1 sm:flex-none"
+                className="min-h-11 flex-1 touch-manipulation active:scale-[0.99] sm:flex-none"
               >
-                {submitting ? (
-                  <Loader2 className="size-4 animate-spin" strokeWidth={1.75} aria-hidden="true" />
-                ) : (
-                  <Sparkles className="size-4" strokeWidth={1.75} aria-hidden="true" />
-                )}
-                <span>{submitting ? 'AI đang xem câu...' : VI_COPY.lesson.writingSubmit}</span>
+                <Sparkles
+                  className={cn('size-4', submitting && 'animate-pulse')}
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <span className={cn(submitting && 'animate-pulse')}>
+                  {submitting ? 'AI đang xem câu...' : VI_COPY.lesson.writingSubmit}
+                </span>
               </Button>
 
               <Button
@@ -218,7 +201,33 @@ export function WritingPracticeStep({
         </CardContent>
       </Card>
 
-      {evaluation ? (
+      {submitting ? (
+        <Card
+          aria-live="polite"
+          aria-label="AI đang chấm câu viết của bạn"
+          className="border-border bg-card shadow-xs"
+        >
+          <CardHeader className="space-y-3">
+            <Skeleton className="h-6 w-36 rounded-full" />
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-4/5" />
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2.5 rounded-xl border border-border bg-secondary/60 p-4">
+              <Skeleton className="h-3 w-32" />
+              <Skeleton className="h-5 w-11/12" />
+              <Skeleton className="h-8 w-28 rounded-lg" />
+            </div>
+            <div className="space-y-2">
+              <Skeleton className="h-3 w-28" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-3/4" />
+            </div>
+          </CardContent>
+        </Card>
+      ) : evaluation ? (
         <Card className="border-border bg-card shadow-xs">
           <CardHeader className="space-y-2">
             <div className="flex items-center justify-between gap-2">

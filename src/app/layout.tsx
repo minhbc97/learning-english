@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Be_Vietnam_Pro, JetBrains_Mono, Lora } from 'next/font/google';
+import { QueryProvider } from '@/components/providers/QueryProvider';
 import { Toaster } from '@/components/ui/sonner';
 import { VI_COPY } from '@/copy/vi';
 import './globals.css';
@@ -53,7 +54,7 @@ export default function RootLayout({
       className={`${beVietnamPro.variable} ${lora.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-[100dvh] bg-background font-sans text-foreground antialiased">
-        {children}
+        <QueryProvider>{children}</QueryProvider>
         <Toaster position="top-center" theme="light" />
       </body>
     </html>

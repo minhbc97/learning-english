@@ -22,6 +22,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { LinkPendingBar } from '@/components/ui/link-pending';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
 import { AUTH_CONFIG } from '@/config/constants';
@@ -115,8 +116,12 @@ export default async function HomePage() {
             </CardContent>
 
             <CardFooter>
-              <Button asChild className="min-h-11 w-full sm:w-auto sm:px-6">
+              <Button
+                asChild
+                className="min-h-11 w-full touch-manipulation active:scale-[0.99] sm:w-auto sm:px-6"
+              >
                 <Link href={`/lessons/${encodeURIComponent(recommended.id)}`}>
+                  <LinkPendingBar />
                   <span>{lessonCtaLabel}</span>
                   <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
                 </Link>
@@ -152,9 +157,10 @@ export default async function HomePage() {
             <Button
               asChild
               variant={summary.dueCardsCount > 0 ? 'secondary' : 'outline'}
-              className="min-h-11 shrink-0"
+              className="min-h-11 shrink-0 touch-manipulation active:scale-[0.99]"
             >
               <Link href="/flashcards">
+                <LinkPendingBar />
                 <span>
                   {summary.dueCardsCount > 0
                     ? VI_COPY.home.dueCardsCta(summary.dueCardsCount)
@@ -197,8 +203,14 @@ export default async function HomePage() {
                 </strong>
               </div>
 
-              <Button asChild variant="ghost" size="sm" className="min-h-9 text-xs text-primary">
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                className="min-h-9 touch-manipulation text-xs text-primary active:scale-[0.98]"
+              >
                 <Link href="/roadmap">
+                  <LinkPendingBar />
                   <Map className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
                   <span>Xem toàn bộ lộ trình</span>
                 </Link>

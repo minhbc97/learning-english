@@ -322,6 +322,8 @@ describe('Task 6: Repositories & Domain Services Learning Flow', () => {
         listLessons: () => subsetLessons,
         getLessonById: (id) => subsetLessons.find((l) => l.id === id),
         listVocabTopics: () => [],
+        listIpaSounds: () => [],
+        getIpaSoundsBySymbols: () => [],
       };
 
       const services = createAppServices(db, {

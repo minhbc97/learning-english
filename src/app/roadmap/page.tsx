@@ -22,6 +22,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { LinkPendingBar } from '@/components/ui/link-pending';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
 import { AUTH_CONFIG } from '@/config/constants';
@@ -208,10 +209,11 @@ export default async function RoadmapPage() {
                             key={lesson.id}
                             href={`/lessons/${encodeURIComponent(lesson.id)}`}
                             className={cn(
-                              'group flex min-w-0 flex-col justify-between gap-3 overflow-hidden rounded-xl border border-border bg-background p-4 transition-colors hover:border-primary/50 hover:bg-secondary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                              'group flex min-w-0 touch-manipulation flex-col justify-between gap-3 overflow-hidden rounded-xl border border-border bg-background p-4 transition hover:border-primary/50 hover:bg-secondary/40 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                               status === 'completed' && 'bg-secondary/30'
                             )}
                           >
+                            <LinkPendingBar />
                             <div className="min-w-0 space-y-2">
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <Badge variant="secondary" className="rounded-full font-mono text-xs">

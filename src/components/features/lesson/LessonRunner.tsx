@@ -10,7 +10,6 @@ import {
   CheckCircle2,
   Headphones,
   Layers,
-  Loader2,
   Sparkles,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -32,8 +31,10 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { LinkPendingBar } from '@/components/ui/link-pending';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
+import { Skeleton } from '@/components/ui/skeleton';
 import type {
   AnyLesson,
   IpaSound,
@@ -42,6 +43,7 @@ import type {
 } from '@/content/schema';
 import { VI_COPY } from '@/copy/vi';
 import type { LessonProgressRow, TutorMessageRow } from '@/db/schema';
+import { useLessonProgressMutation } from '@/hooks/useLearningQueries';
 import type { WritingEvaluation } from '@/providers/ai/schemas';
 import { cn } from '@/lib/utils';
 
@@ -50,17 +52,6 @@ interface LessonRunnerProps {
   initialProgress: LessonProgressRow | null;
   initialTutorMessages: TutorMessageRow[];
   ipaFocusSounds?: IpaSound[];
-}
-
-interface ProgressApiResponse {
-  data?: {
-    progress: LessonProgressRow;
-    seededCardsCount: number;
-  };
-  error?: {
-    code?: string;
-    message?: string;
-  };
 }
 
 const OPTION_LETTERS = ['A', 'B', 'C'] as const;
@@ -98,10 +89,13 @@ export function LessonRunner({
   const [writingResult, setWritingResult] = useState<WritingEvaluation | null>(null);
   const [speakingOutcome, setSpeakingOutcome] = useState<SpeakingOutcome | null>(null);
 
-  const [completing, setCompleting] = useState(false);
   const [completed, setCompleted] = useState(false);
   const [seededCardsCount, setSeededCardsCount] = useState(0);
   const [finalScore, setFinalScore] = useState<number | null>(null);
+
+  const stepProgressMutation = useLessonProgressMutation(lesson.id);
+  const completeLessonMutation = useLessonProgressMutation(lesson.id);
+  const completing = completeLessonMutation.isPending;
 
   const currentStepLabel = stepLabels[currentStep - 1] ?? stepLabels[0];
   const progressPercent = Math.round((currentStep / totalSteps) * 100);
@@ -166,58 +160,37 @@ export function LessonRunner({
     return Math.min(100, listeningPoints + readingPoints + writingPoints + speakingPoints);
   }
 
-  async function saveProgress(
-    status: 'in_progress' | 'completed',
-    step: number,
-    miniCheckScore?: number
-  ): Promise<ProgressApiResponse | null> {
-    try {
-      const response = await fetch(`/api/lessons/${encodeURIComponent(lesson.id)}/progress`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          status,
-          currentStep: step,
-          miniCheckScore,
-          dateKey: getBrowserDateKey(),
-        }),
-      });
-
-      const payload = (await response.json().catch(() => null)) as ProgressApiResponse | null;
-      if (!response.ok) {
-        return payload;
-      }
-      return payload;
-    } catch {
-      return null;
-    }
-  }
-
   function handleStepChange(targetStep: number) {
     const next = clampStep(targetStep, totalSteps);
     setCurrentStep(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    void saveProgress('in_progress', next);
+    stepProgressMutation.mutate({
+      status: 'in_progress',
+      currentStep: next,
+      dateKey: getBrowserDateKey(),
+    });
   }
 
   async function handleComplete() {
     if (completing) return;
-    setCompleting(true);
 
     const score = lesson.kind === 'mini_check' ? computeMiniCheckScore() : undefined;
-    const payload = await saveProgress('completed', totalSteps, score);
+    try {
+      const data = await completeLessonMutation.mutateAsync({
+        status: 'completed',
+        currentStep: totalSteps,
+        miniCheckScore: score,
+        dateKey: getBrowserDateKey(),
+      });
 
-    setCompleting(false);
-
-    if (!payload?.data) {
-      toast.error(payload?.error?.message ?? VI_COPY.errors.internal);
-      return;
+      setSeededCardsCount(data.seededCardsCount);
+      setFinalScore(score ?? null);
+      setCompleted(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : VI_COPY.errors.internal;
+      toast.error(message);
     }
-
-    setSeededCardsCount(payload.data.seededCardsCount);
-    setFinalScore(score ?? null);
-    setCompleted(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function renderListeningSection(questions: ListeningQuestion[]) {
@@ -431,14 +404,23 @@ export function LessonRunner({
           ) : null}
 
           <CardFooter className="flex flex-wrap gap-3">
-            <Button asChild className="min-h-11 flex-1 sm:flex-none">
+            <Button
+              asChild
+              className="min-h-11 flex-1 touch-manipulation active:scale-[0.99] sm:flex-none"
+            >
               <Link href="/flashcards">
+                <LinkPendingBar />
                 <Layers className="size-4" strokeWidth={1.75} aria-hidden="true" />
                 <span>{VI_COPY.lesson.goToFlashcards}</span>
               </Link>
             </Button>
-            <Button asChild variant="outline" className="min-h-11 flex-1 sm:flex-none">
+            <Button
+              asChild
+              variant="outline"
+              className="min-h-11 flex-1 touch-manipulation active:scale-[0.99] sm:flex-none"
+            >
               <Link href="/">
+                <LinkPendingBar />
                 <span>{VI_COPY.lesson.backHome}</span>
               </Link>
             </Button>
@@ -452,8 +434,14 @@ export function LessonRunner({
     <div className="space-y-6 pb-16">
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Button asChild variant="ghost" size="sm" className="-ml-2 min-h-9 text-muted-foreground">
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+            className="-ml-2 min-h-9 touch-manipulation text-muted-foreground active:scale-[0.98]"
+          >
             <Link href="/roadmap">
+              <LinkPendingBar />
               <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
               <span>{VI_COPY.nav.roadmap}</span>
             </Link>
@@ -715,42 +703,53 @@ export function LessonRunner({
         <SpeakingPracticeStep prompt={lesson.speaking} onEvaluated={setSpeakingOutcome} />
       ) : null}
 
-      <div className="flex items-center justify-between gap-3 pt-2">
-        <Button
-          type="button"
-          variant="outline"
-          disabled={currentStep === 1}
-          onClick={() => handleStepChange(currentStep - 1)}
-          className="min-h-11 px-4"
-        >
-          <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
-          <span>{VI_COPY.lesson.prevStep}</span>
-        </Button>
+      <div className="space-y-2.5 pt-2">
+        {completing ? (
+          <Skeleton
+            aria-live="polite"
+            aria-label="Đang lưu tiến độ bài học"
+            className="h-1.5 w-full rounded-full"
+          />
+        ) : null}
+        <div className="flex items-center justify-between gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={currentStep === 1}
+            onClick={() => handleStepChange(currentStep - 1)}
+            className="min-h-11 touch-manipulation px-4 active:scale-[0.99]"
+          >
+            <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
+            <span>{VI_COPY.lesson.prevStep}</span>
+          </Button>
 
-        {currentStep < totalSteps ? (
-          <Button
-            type="button"
-            onClick={() => handleStepChange(currentStep + 1)}
-            className="min-h-11 px-6"
-          >
-            <span>{VI_COPY.lesson.nextStep}</span>
-            <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
-          </Button>
-        ) : (
-          <Button
-            type="button"
-            disabled={completing}
-            onClick={() => void handleComplete()}
-            className="min-h-11 px-6"
-          >
-            {completing ? (
-              <Loader2 className="size-4 animate-spin" strokeWidth={1.75} aria-hidden="true" />
-            ) : (
-              <Sparkles className="size-4" strokeWidth={1.75} aria-hidden="true" />
-            )}
-            <span>{completing ? 'Đang lưu tiến độ...' : VI_COPY.lesson.completeLesson}</span>
-          </Button>
-        )}
+          {currentStep < totalSteps ? (
+            <Button
+              type="button"
+              onClick={() => handleStepChange(currentStep + 1)}
+              className="min-h-11 touch-manipulation px-6 active:scale-[0.99]"
+            >
+              <span>{VI_COPY.lesson.nextStep}</span>
+              <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              disabled={completing}
+              onClick={() => void handleComplete()}
+              className="min-h-11 touch-manipulation px-6 active:scale-[0.99]"
+            >
+              <Sparkles
+                className={cn('size-4', completing && 'animate-pulse')}
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <span className={cn(completing && 'animate-pulse')}>
+                {completing ? 'Đang lưu tiến độ...' : VI_COPY.lesson.completeLesson}
+              </span>
+            </Button>
+          )}
+        </div>
       </div>
 
       <TutorDrawer

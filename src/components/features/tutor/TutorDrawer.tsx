@@ -1,7 +1,7 @@
 'use client';
 
 import { type FormEvent, useEffect, useRef, useState } from 'react';
-import { Loader2, MessageCircleQuestion, SendHorizontal, Sparkles } from 'lucide-react';
+import { MessageCircleQuestion, SendHorizontal, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -14,9 +14,11 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { VI_COPY } from '@/copy/vi';
 import type { TutorMessageRow } from '@/db/schema';
+import { useTutorChatMutation } from '@/hooks/useLearningQueries';
 import { cn } from '@/lib/utils';
 
 interface TutorDrawerProps {
@@ -25,18 +27,6 @@ interface TutorDrawerProps {
   stepLabel: string;
   itemContext?: string;
   initialMessages: TutorMessageRow[];
-}
-
-interface TutorApiResponse {
-  data?: {
-    replyVi: string;
-    userMessage: TutorMessageRow;
-    assistantMessage: TutorMessageRow;
-  };
-  error?: {
-    code?: string;
-    message?: string;
-  };
 }
 
 export function TutorDrawer({
@@ -49,9 +39,10 @@ export function TutorDrawer({
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<TutorMessageRow[]>(initialMessages);
   const [input, setInput] = useState('');
-  const [sending, setSending] = useState(false);
   const [errorText, setErrorText] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const tutorMutation = useTutorChatMutation();
+  const sending = tutorMutation.isPending;
 
   useEffect(() => {
     if (open && scrollRef.current) {
@@ -64,7 +55,6 @@ export function TutorDrawer({
     if (!trimmed || sending) return;
 
     setErrorText(null);
-    setSending(true);
     setInput('');
 
     const optimisticId = `pending-${Date.now()}`;
@@ -80,40 +70,24 @@ export function TutorDrawer({
     setMessages((prev) => [...prev, optimisticUser]);
 
     try {
-      const response = await fetch('/api/ai/tutor', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          lessonId,
-          stepLabel,
-          itemContext,
-          message: trimmed,
-        }),
+      const { userMessage, assistantMessage } = await tutorMutation.mutateAsync({
+        lessonId,
+        stepLabel,
+        itemContext: itemContext ?? '',
+        message: trimmed,
       });
 
-      const payload = (await response.json().catch(() => null)) as TutorApiResponse | null;
-      if (!response.ok || !payload?.data) {
-        const message = payload?.error?.message ?? VI_COPY.errors.aiUnavailable;
-        setMessages((prev) => prev.filter((item) => item.id !== optimisticId));
-        setInput(trimmed);
-        setErrorText(message);
-        toast.error(message);
-        return;
-      }
-
-      const { userMessage, assistantMessage } = payload.data;
       setMessages((prev) => [
         ...prev.filter((item) => item.id !== optimisticId),
         userMessage,
         assistantMessage,
       ]);
-    } catch {
+    } catch (error) {
+      const message = error instanceof Error ? error.message : VI_COPY.errors.aiUnavailable;
       setMessages((prev) => prev.filter((item) => item.id !== optimisticId));
       setInput(trimmed);
-      setErrorText(VI_COPY.errors.aiUnavailable);
-      toast.error(VI_COPY.errors.aiUnavailable);
-    } finally {
-      setSending(false);
+      setErrorText(message);
+      toast.error(message);
     }
   }
 
@@ -186,10 +160,11 @@ export function TutorDrawer({
           )}
 
           {sending ? (
-            <div className="flex justify-start">
-              <div className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-sm text-muted-foreground">
-                <Loader2 className="size-4 animate-spin" strokeWidth={1.75} aria-hidden="true" />
-                <span>Gia sư đang trả lời...</span>
+            <div className="flex justify-start" aria-live="polite" aria-label="Gia sư đang trả lời">
+              <div className="w-4/5 max-w-[88%] space-y-2 rounded-xl border border-border bg-card px-3.5 py-3">
+                <Skeleton className="h-3 w-28" />
+                <Skeleton className="h-3.5 w-full" />
+                <Skeleton className="h-3.5 w-3/4" />
               </div>
             </div>
           ) : null}
@@ -240,13 +215,13 @@ export function TutorDrawer({
               size="icon"
               disabled={sending || !input.trim()}
               aria-label="Gửi câu hỏi"
-              className="size-11 shrink-0 rounded-lg"
+              className="size-11 shrink-0 touch-manipulation rounded-lg active:scale-[0.98]"
             >
-              {sending ? (
-                <Loader2 className="size-4 animate-spin" strokeWidth={1.75} aria-hidden="true" />
-              ) : (
-                <SendHorizontal className="size-4" strokeWidth={1.75} aria-hidden="true" />
-              )}
+              <SendHorizontal
+                className={cn('size-4', sending && 'animate-pulse')}
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
             </Button>
           </form>
         </div>

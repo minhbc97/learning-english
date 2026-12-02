@@ -1,12 +1,12 @@
 'use client';
 
 import { type FormEvent, useMemo, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Layers,
-  Loader2,
   Plus,
   RefreshCw,
   RotateCw,
@@ -29,11 +29,22 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { APP_DEFAULTS } from '@/config/constants';
 import { VI_COPY } from '@/copy/vi';
 import type { SrsRating } from '@/domain/srs';
-import type { GeneratedCard } from '@/providers/ai/schemas';
+import {
+  learningQueryKeys,
+  useCreateFlashcardMutation,
+  useDeleteFlashcardMutation,
+  useFlashcardsQuery,
+  useGenerateCardMutation,
+  useMnemonicMutation,
+  useReviewFlashcardMutation,
+  useToggleStarMutation,
+} from '@/hooks/useLearningQueries';
+import { apiFetch } from '@/lib/api/client';
 import type { Flashcard, FlashcardFilter } from '@/repositories/flashcardRepository';
 import { cn } from '@/lib/utils';
 
@@ -43,11 +54,6 @@ interface FlashcardWorkspaceProps {
 }
 
 type DirectionMode = 'en-vi' | 'vi-en';
-
-interface ApiEnvelope<T> {
-  data?: T;
-  error?: { code?: string; message?: string };
-}
 
 const FILTER_OPTIONS: ReadonlyArray<{ id: FlashcardFilter; label: string }> = [
   { id: 'all', label: 'Tất cả' },
@@ -69,16 +75,14 @@ export function FlashcardWorkspace({
   initialDueCards,
   initialAllCards,
 }: FlashcardWorkspaceProps) {
+  const queryClient = useQueryClient();
+
   const [reviewQueue, setReviewQueue] = useState<Flashcard[]>(initialDueCards);
   const [flipped, setFlipped] = useState(false);
   const [direction, setDirection] = useState<DirectionMode>('en-vi');
-  const [reviewing, setReviewing] = useState(false);
-  const [mnemonicLoading, setMnemonicLoading] = useState(false);
   const [loadingPracticeAll, setLoadingPracticeAll] = useState(false);
 
-  const [notebookCards, setNotebookCards] = useState<Flashcard[]>(initialAllCards);
   const [activeFilter, setActiveFilter] = useState<FlashcardFilter>('all');
-  const [loadingFilter, setLoadingFilter] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
   const [addOpen, setAddOpen] = useState(false);
@@ -89,9 +93,26 @@ export function FlashcardWorkspace({
   const [exampleEn, setExampleEn] = useState('');
   const [exampleVi, setExampleVi] = useState('');
   const [cefrLevel, setCefrLevel] = useState<string>(APP_DEFAULTS.DEFAULT_CEFR_LEVEL);
-  const [tags, setTags] = useState<string[]>([]);
-  const [aiFilling, setAiFilling] = useState(false);
-  const [savingCard, setSavingCard] = useState(false);
+
+  const flashcardsQuery = useFlashcardsQuery(activeFilter, {
+    initialData:
+      activeFilter === 'all'
+        ? initialAllCards
+        : activeFilter === 'due'
+          ? initialDueCards
+          : undefined,
+  });
+
+  const toggleStarMutation = useToggleStarMutation();
+  const reviewMutation = useReviewFlashcardMutation();
+  const createCardMutation = useCreateFlashcardMutation();
+  const deleteCardMutation = useDeleteFlashcardMutation();
+  const generateCardMutation = useGenerateCardMutation();
+  const mnemonicMutation = useMnemonicMutation();
+
+  const notebookCards = useMemo(() => flashcardsQuery.data ?? [], [flashcardsQuery.data]);
+  const showNotebookSkeleton =
+    flashcardsQuery.isLoading || (flashcardsQuery.isFetching && notebookCards.length === 0);
 
   const currentCard = reviewQueue[0] ?? null;
 
@@ -114,108 +135,89 @@ export function FlashcardWorkspace({
 
   function syncCardUpdate(updated: Flashcard) {
     setReviewQueue((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
-    setNotebookCards((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+    queryClient.setQueriesData<Flashcard[]>(
+      { queryKey: learningQueryKeys.flashcardsAllPrefix },
+      (prev) => prev?.map((item) => (item.id === updated.id ? updated : item))
+    );
   }
 
   function handleFlipCard() {
     setFlipped((prev) => !prev);
   }
 
-  async function handleToggleStar(card: Flashcard) {
+  function handleToggleStar(card: Flashcard) {
     const nextStarred = !card.starred;
     const optimistic = { ...card, starred: nextStarred };
     syncCardUpdate(optimistic);
 
-    try {
-      const response = await fetch(`/api/flashcards/${encodeURIComponent(card.id)}`, {
-        method: 'PATCH',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ starred: nextStarred }),
-      });
-
-      const payload = (await response.json().catch(() => null)) as ApiEnvelope<Flashcard> | null;
-      if (!response.ok || !payload?.data) {
-        syncCardUpdate(card);
-        toast.error(payload?.error?.message ?? VI_COPY.errors.internal);
-        return;
+    toggleStarMutation.mutate(
+      { cardId: card.id, starred: nextStarred },
+      {
+        onSuccess: (updated) => {
+          setReviewQueue((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+        },
+        onError: (error) => {
+          syncCardUpdate(card);
+          const message = error instanceof Error ? error.message : VI_COPY.errors.internal;
+          toast.error(message);
+        },
       }
-
-      syncCardUpdate(payload.data);
-    } catch {
-      syncCardUpdate(card);
-      toast.error(VI_COPY.errors.internal);
-    }
+    );
   }
 
   async function handleGenerateMnemonic(card: Flashcard) {
-    if (mnemonicLoading) return;
-    setMnemonicLoading(true);
+    if (mnemonicMutation.isPending) return;
 
     try {
-      const response = await fetch('/api/ai/mnemonic', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ cardId: card.id }),
-      });
-
-      const payload = (await response
-        .json()
-        .catch(() => null)) as ApiEnvelope<{ card: Flashcard; mnemonicVi: string }> | null;
-
-      if (!response.ok || !payload?.data) {
-        toast.error(payload?.error?.message ?? VI_COPY.errors.aiUnavailable);
-        return;
-      }
-
-      syncCardUpdate(payload.data.card);
-    } catch {
-      toast.error(VI_COPY.errors.aiUnavailable);
-    } finally {
-      setMnemonicLoading(false);
+      const data = await mnemonicMutation.mutateAsync(card.id);
+      setReviewQueue((prev) =>
+        prev.map((item) => (item.id === data.card.id ? data.card : item))
+      );
+    } catch (error) {
+      const message = error instanceof Error ? error.message : VI_COPY.errors.aiUnavailable;
+      toast.error(message);
     }
   }
 
-  async function handleReview(rating: SrsRating) {
-    if (!currentCard || reviewing) return;
-    setReviewing(true);
+  function handleReview(rating: SrsRating) {
+    if (!currentCard) return;
 
-    try {
-      const response = await fetch(`/api/flashcards/${encodeURIComponent(currentCard.id)}/review`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          rating,
-          dateKey: getBrowserDateKey(),
-          tzOffsetMinutes: new Date().getTimezoneOffset(),
-        }),
+    const card = currentCard;
+    setFlipped(false);
+
+    if (rating === 'forgot') {
+      setReviewQueue((prev) => {
+        const rest = prev.filter((item) => item.id !== card.id);
+        return [...rest, card];
       });
-
-      const payload = (await response.json().catch(() => null)) as ApiEnvelope<Flashcard> | null;
-      if (!response.ok || !payload?.data) {
-        toast.error(payload?.error?.message ?? VI_COPY.errors.internal);
-        return;
-      }
-
-      const updatedCard = payload.data;
-      setNotebookCards((prev) =>
-        prev.map((item) => (item.id === updatedCard.id ? updatedCard : item))
-      );
-
-      setFlipped(false);
-      if (rating === 'forgot') {
-        setReviewQueue((prev) => {
-          const rest = prev.slice(1);
-          return [...rest, updatedCard];
-        });
-        toast.info('Đã xếp thẻ này lại cuối lượt để bạn ôn thêm 1 lần nữa nhé.');
-      } else {
-        setReviewQueue((prev) => prev.slice(1));
-      }
-    } catch {
-      toast.error(VI_COPY.errors.internal);
-    } finally {
-      setReviewing(false);
+      toast.info('Đã xếp thẻ này lại cuối lượt để bạn ôn thêm 1 lần nữa nhé.');
+    } else {
+      setReviewQueue((prev) => prev.filter((item) => item.id !== card.id));
     }
+
+    reviewMutation.mutate(
+      {
+        cardId: card.id,
+        rating,
+        dateKey: getBrowserDateKey(),
+        tzOffsetMinutes: new Date().getTimezoneOffset(),
+      },
+      {
+        onSuccess: (updatedCard) => {
+          if (rating === 'forgot') {
+            setReviewQueue((prev) =>
+              prev.map((item) => (item.id === updatedCard.id ? updatedCard : item))
+            );
+          }
+        },
+        onError: (error) => {
+          setReviewQueue((prev) => [card, ...prev.filter((item) => item.id !== card.id)]);
+          setFlipped(false);
+          const message = error instanceof Error ? error.message : VI_COPY.errors.internal;
+          toast.error(message);
+        },
+      }
+    );
   }
 
   async function handleStudyAllFallback() {
@@ -223,69 +225,36 @@ export function FlashcardWorkspace({
     setLoadingPracticeAll(true);
 
     try {
-      const response = await fetch('/api/flashcards?filter=all');
-      const payload = (await response.json().catch(() => null)) as ApiEnvelope<Flashcard[]> | null;
-      if (!response.ok || !payload?.data) {
-        toast.error(payload?.error?.message ?? VI_COPY.errors.internal);
-        return;
-      }
+      const cards = await queryClient.fetchQuery({
+        queryKey: learningQueryKeys.flashcards('all'),
+        queryFn: () => apiFetch<Flashcard[]>('/api/flashcards?filter=all'),
+      });
 
-      if (payload.data.length === 0) {
+      if (cards.length === 0) {
         toast.info('Bạn chưa có thẻ nào trong Sổ từ. Học xong bài đầu tiên hoặc tự thêm từ nhé!');
         return;
       }
 
-      setReviewQueue(payload.data);
-      setNotebookCards(payload.data);
+      setReviewQueue(cards);
       setFlipped(false);
-    } catch {
-      toast.error(VI_COPY.errors.internal);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : VI_COPY.errors.internal;
+      toast.error(message);
     } finally {
       setLoadingPracticeAll(false);
     }
   }
 
-  async function handleSelectFilter(filter: FlashcardFilter) {
+  function handleSelectFilter(filter: FlashcardFilter) {
     setActiveFilter(filter);
-    setLoadingFilter(true);
-
-    try {
-      const response = await fetch(`/api/flashcards?filter=${encodeURIComponent(filter)}`);
-      const payload = (await response.json().catch(() => null)) as ApiEnvelope<Flashcard[]> | null;
-      if (!response.ok || !payload?.data) {
-        toast.error(payload?.error?.message ?? VI_COPY.errors.internal);
-        return;
-      }
-      setNotebookCards(payload.data);
-    } catch {
-      toast.error(VI_COPY.errors.internal);
-    } finally {
-      setLoadingFilter(false);
-    }
   }
 
   async function handleAiFillCard() {
     const trimmed = frontEn.trim();
-    if (!trimmed || aiFilling) return;
-    setAiFilling(true);
+    if (!trimmed || generateCardMutation.isPending) return;
 
     try {
-      const response = await fetch('/api/ai/generate-card', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ termEn: trimmed }),
-      });
-
-      const payload = (await response
-        .json()
-        .catch(() => null)) as ApiEnvelope<GeneratedCard> | null;
-
-      if (!response.ok || !payload?.data) {
-        toast.error(payload?.error?.message ?? VI_COPY.errors.aiUnavailable);
-        return;
-      }
-
-      const generated = payload.data;
+      const generated = await generateCardMutation.mutateAsync(trimmed);
       setFrontEn(generated.frontEn);
       setBackVi(generated.backVi);
       setPhonetic(generated.phonetic);
@@ -293,48 +262,29 @@ export function FlashcardWorkspace({
       setExampleEn(generated.exampleEn);
       setExampleVi(generated.exampleVi);
       setCefrLevel(generated.cefrLevel);
-      setTags(generated.tags);
       toast.success('AI đã điền sẵn thông tin — bạn xem lại rồi bấm lưu nhé.');
-    } catch {
-      toast.error(VI_COPY.errors.aiUnavailable);
-    } finally {
-      setAiFilling(false);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : VI_COPY.errors.aiUnavailable;
+      toast.error(message);
     }
   }
 
   async function handleSaveNewCard(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!frontEn.trim() || !backVi.trim() || savingCard) return;
+    if (!frontEn.trim() || !backVi.trim() || createCardMutation.isPending) return;
 
-    setSavingCard(true);
     try {
-      const response = await fetch('/api/flashcards', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          frontEn: frontEn.trim(),
-          backVi: backVi.trim(),
-          phonetic: phonetic.trim(),
-          stressGuide: stressGuide.trim() || null,
-          exampleEn: exampleEn.trim(),
-          exampleVi: exampleVi.trim(),
-          cefrLevel: cefrLevel.trim() || APP_DEFAULTS.DEFAULT_CEFR_LEVEL,
-          tags,
-        }),
+      const { card, created } = await createCardMutation.mutateAsync({
+        frontEn: frontEn.trim(),
+        backVi: backVi.trim(),
+        phonetic: phonetic.trim(),
+        stressGuide: stressGuide.trim() || undefined,
+        exampleEn: exampleEn.trim(),
+        exampleVi: exampleVi.trim(),
+        cefrLevel: cefrLevel.trim() || APP_DEFAULTS.DEFAULT_CEFR_LEVEL,
       });
 
-      const payload = (await response
-        .json()
-        .catch(() => null)) as ApiEnvelope<{ card: Flashcard; created: boolean }> | null;
-
-      if (!response.ok || !payload?.data) {
-        toast.error(payload?.error?.message ?? VI_COPY.errors.validation);
-        return;
-      }
-
-      const { card, created } = payload.data;
       if (created) {
-        setNotebookCards((prev) => [card, ...prev]);
         setReviewQueue((prev) => [...prev, card]);
         toast.success(`Đã thêm "${card.frontEn}" vào Sổ từ của bạn.`);
       } else {
@@ -348,34 +298,21 @@ export function FlashcardWorkspace({
       setExampleEn('');
       setExampleVi('');
       setCefrLevel(APP_DEFAULTS.DEFAULT_CEFR_LEVEL);
-      setTags([]);
       setAddOpen(false);
-    } catch {
-      toast.error(VI_COPY.errors.internal);
-    } finally {
-      setSavingCard(false);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : VI_COPY.errors.validation;
+      toast.error(message);
     }
   }
 
   async function handleDeleteCard(card: Flashcard) {
     try {
-      const response = await fetch(`/api/flashcards/${encodeURIComponent(card.id)}`, {
-        method: 'DELETE',
-      });
-      const payload = (await response
-        .json()
-        .catch(() => null)) as ApiEnvelope<{ deleted: true; id: string }> | null;
-
-      if (!response.ok || !payload?.data) {
-        toast.error(payload?.error?.message ?? VI_COPY.errors.internal);
-        return;
-      }
-
-      setNotebookCards((prev) => prev.filter((item) => item.id !== card.id));
+      await deleteCardMutation.mutateAsync(card.id);
       setReviewQueue((prev) => prev.filter((item) => item.id !== card.id));
       toast.success(`Đã xóa thẻ "${card.frontEn}".`);
-    } catch {
-      toast.error(VI_COPY.errors.internal);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : VI_COPY.errors.internal;
+      toast.error(message);
     }
   }
 
@@ -463,7 +400,7 @@ export function FlashcardWorkspace({
                       type="button"
                       onClick={handleFlipCard}
                       aria-pressed={flipped}
-                      className="w-full cursor-pointer rounded-xl px-2 py-4 text-center transition-colors hover:bg-secondary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="w-full cursor-pointer touch-manipulation rounded-xl px-2 py-4 text-center transition hover:bg-secondary/40 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {direction === 'en-vi' ? (
                         <div className="space-y-2.5">
@@ -508,7 +445,7 @@ export function FlashcardWorkspace({
                       type="button"
                       onClick={handleFlipCard}
                       aria-pressed={flipped}
-                      className="w-full cursor-pointer space-y-1.5 rounded-xl px-2 py-2 text-center transition-colors hover:bg-secondary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="w-full cursor-pointer touch-manipulation space-y-1.5 rounded-xl px-2 py-2 text-center transition hover:bg-secondary/40 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <p className="font-serif text-2xl font-normal tracking-tight text-foreground">
                         {currentCard.frontEn}
@@ -550,7 +487,17 @@ export function FlashcardWorkspace({
                     ) : null}
 
                     <div className="space-y-2">
-                      {currentCard.mnemonicVi ? (
+                      {mnemonicMutation.isPending ? (
+                        <div
+                          aria-live="polite"
+                          aria-label="Đang tạo mẹo nhớ"
+                          className="space-y-2 rounded-xl border border-border bg-accent/50 p-3.5"
+                        >
+                          <Skeleton className="h-3 w-24" />
+                          <Skeleton className="h-3.5 w-full" />
+                          <Skeleton className="h-3.5 w-4/5" />
+                        </div>
+                      ) : currentCard.mnemonicVi ? (
                         <div className="rounded-xl border border-border bg-accent p-3.5 text-xs leading-relaxed text-accent-foreground">
                           <span className="font-medium">Mẹo nhớ nhanh: </span>
                           {currentCard.mnemonicVi}
@@ -561,23 +508,21 @@ export function FlashcardWorkspace({
                         type="button"
                         variant="outline"
                         size="sm"
-                        disabled={mnemonicLoading}
+                        disabled={mnemonicMutation.isPending}
                         onClick={() => void handleGenerateMnemonic(currentCard)}
-                        className="min-h-9 rounded-lg text-xs"
+                        className="min-h-9 touch-manipulation rounded-lg text-xs active:scale-[0.98]"
                       >
-                        {mnemonicLoading ? (
-                          <Loader2
-                            className="size-3.5 animate-spin"
-                            strokeWidth={1.75}
-                            aria-hidden="true"
-                          />
-                        ) : (
-                          <Sparkles className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-                        )}
-                        <span>
-                          {currentCard.mnemonicVi
-                            ? 'Tạo mẹo nhớ khác'
-                            : VI_COPY.flashcards.askMnemonic}
+                        <Sparkles
+                          className={cn('size-3.5', mnemonicMutation.isPending && 'animate-pulse')}
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                        <span className={cn(mnemonicMutation.isPending && 'animate-pulse')}>
+                          {mnemonicMutation.isPending
+                            ? 'Đang tạo mẹo nhớ...'
+                            : currentCard.mnemonicVi
+                              ? 'Tạo mẹo nhớ khác'
+                              : VI_COPY.flashcards.askMnemonic}
                         </span>
                       </Button>
                     </div>
@@ -609,26 +554,23 @@ export function FlashcardWorkspace({
                 <Button
                   type="button"
                   variant="outline"
-                  disabled={reviewing}
-                  onClick={() => void handleReview('forgot')}
-                  className="min-h-11 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  onClick={() => handleReview('forgot')}
+                  className="min-h-11 touch-manipulation border-destructive/40 text-destructive active:scale-[0.98] hover:bg-destructive/10 hover:text-destructive"
                 >
                   {VI_COPY.flashcards.ratingForgot}
                 </Button>
                 <Button
                   type="button"
                   variant="secondary"
-                  disabled={reviewing}
-                  onClick={() => void handleReview('hard')}
-                  className="min-h-11 border border-border text-foreground"
+                  onClick={() => handleReview('hard')}
+                  className="min-h-11 touch-manipulation border border-border text-foreground active:scale-[0.98]"
                 >
                   {VI_COPY.flashcards.ratingHard}
                 </Button>
                 <Button
                   type="button"
-                  disabled={reviewing}
-                  onClick={() => void handleReview('easy')}
-                  className="min-h-11"
+                  onClick={() => handleReview('easy')}
+                  className="min-h-11 touch-manipulation active:scale-[0.98]"
                 >
                   {VI_COPY.flashcards.ratingEasy}
                 </Button>
@@ -654,14 +596,16 @@ export function FlashcardWorkspace({
                 variant="secondary"
                 disabled={loadingPracticeAll}
                 onClick={() => void handleStudyAllFallback()}
-                className="min-h-11"
+                className="min-h-11 touch-manipulation active:scale-[0.99]"
               >
-                {loadingPracticeAll ? (
-                  <Loader2 className="size-4 animate-spin" strokeWidth={1.75} aria-hidden="true" />
-                ) : (
-                  <Layers className="size-4" strokeWidth={1.75} aria-hidden="true" />
-                )}
-                <span>{VI_COPY.flashcards.studyAllFallback}</span>
+                <Layers
+                  className={cn('size-4', loadingPracticeAll && 'animate-pulse')}
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <span className={cn(loadingPracticeAll && 'animate-pulse')}>
+                  {loadingPracticeAll ? 'Đang tải thẻ ôn...' : VI_COPY.flashcards.studyAllFallback}
+                </span>
               </Button>
             </CardFooter>
           </Card>
@@ -710,87 +654,113 @@ export function FlashcardWorkspace({
                   <Button
                     type="button"
                     variant="secondary"
-                    disabled={aiFilling || !frontEn.trim()}
+                    disabled={generateCardMutation.isPending || !frontEn.trim()}
                     onClick={() => void handleAiFillCard()}
-                    className="min-h-11 shrink-0"
+                    className="min-h-11 shrink-0 touch-manipulation active:scale-[0.99]"
                   >
-                    {aiFilling ? (
-                      <Loader2
-                        className="size-4 animate-spin"
-                        strokeWidth={1.75}
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <Sparkles className="size-4" strokeWidth={1.75} aria-hidden="true" />
-                    )}
-                    <span>{aiFilling ? 'Đang điền...' : VI_COPY.flashcards.aiFillCard}</span>
-                  </Button>
-                </div>
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <Input
-                    value={backVi}
-                    onChange={(event) => setBackVi(event.target.value)}
-                    placeholder="Nghĩa tiếng Việt (bắt buộc)"
-                    aria-label="Nghĩa tiếng Việt"
-                    className="min-h-10 bg-background"
-                  />
-                  <Input
-                    value={phonetic}
-                    onChange={(event) => setPhonetic(event.target.value)}
-                    placeholder="Phiên âm IPA (vd: /ˌriːˈskedʒ.uːl/)"
-                    aria-label="Phiên âm IPA"
-                    className="min-h-10 bg-background font-mono text-xs"
-                  />
-                </div>
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <Input
-                    value={stressGuide}
-                    onChange={(event) => setStressGuide(event.target.value)}
-                    placeholder="Mẹo nhấn âm (vd: re-SKED-jool)"
-                    aria-label="Mẹo nhấn âm"
-                    className="min-h-10 bg-background font-mono text-xs"
-                  />
-                  <Input
-                    value={cefrLevel}
-                    onChange={(event) => setCefrLevel(event.target.value)}
-                    placeholder="Trình độ (A1, A2...)"
-                    aria-label="Trình độ CEFR"
-                    className="min-h-10 bg-background font-mono text-xs"
-                  />
-                </div>
-
-                <Input
-                  value={exampleEn}
-                  onChange={(event) => setExampleEn(event.target.value)}
-                  placeholder="Câu ví dụ tiếng Anh"
-                  aria-label="Câu ví dụ tiếng Anh"
-                  className="min-h-10 bg-background"
-                />
-                <Input
-                  value={exampleVi}
-                  onChange={(event) => setExampleVi(event.target.value)}
-                  placeholder="Dịch câu ví dụ tiếng Việt"
-                  aria-label="Dịch câu ví dụ"
-                  className="min-h-10 bg-background"
-                />
-
-                <Button
-                  type="submit"
-                  disabled={savingCard || !frontEn.trim() || !backVi.trim()}
-                  className="min-h-11 w-full sm:w-auto"
-                >
-                  {savingCard ? (
-                    <Loader2
-                      className="size-4 animate-spin"
+                    <Sparkles
+                      className={cn('size-4', generateCardMutation.isPending && 'animate-pulse')}
                       strokeWidth={1.75}
                       aria-hidden="true"
                     />
-                  ) : (
-                    <Plus className="size-4" strokeWidth={1.75} aria-hidden="true" />
-                  )}
-                  <span>{VI_COPY.flashcards.addCardSubmit}</span>
+                    <span className={cn(generateCardMutation.isPending && 'animate-pulse')}>
+                      {generateCardMutation.isPending
+                        ? 'Đang điền...'
+                        : VI_COPY.flashcards.aiFillCard}
+                    </span>
+                  </Button>
+                </div>
+
+                {generateCardMutation.isPending ? (
+                  <div
+                    aria-live="polite"
+                    aria-label="AI đang điền thông tin thẻ"
+                    className="space-y-3"
+                  >
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Skeleton className="h-10 w-full rounded-md" />
+                      <Skeleton className="h-10 w-full rounded-md" />
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Skeleton className="h-10 w-full rounded-md" />
+                      <Skeleton className="h-10 w-full rounded-md" />
+                    </div>
+                    <Skeleton className="h-10 w-full rounded-md" />
+                    <Skeleton className="h-10 w-full rounded-md" />
+                  </div>
+                ) : (
+                  <>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Input
+                        value={backVi}
+                        onChange={(event) => setBackVi(event.target.value)}
+                        placeholder="Nghĩa tiếng Việt (bắt buộc)"
+                        aria-label="Nghĩa tiếng Việt"
+                        className="min-h-10 bg-background"
+                      />
+                      <Input
+                        value={phonetic}
+                        onChange={(event) => setPhonetic(event.target.value)}
+                        placeholder="Phiên âm IPA (vd: /ˌriːˈskedʒ.uːl/)"
+                        aria-label="Phiên âm IPA"
+                        className="min-h-10 bg-background font-mono text-xs"
+                      />
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Input
+                        value={stressGuide}
+                        onChange={(event) => setStressGuide(event.target.value)}
+                        placeholder="Mẹo nhấn âm (vd: re-SKED-jool)"
+                        aria-label="Mẹo nhấn âm"
+                        className="min-h-10 bg-background font-mono text-xs"
+                      />
+                      <Input
+                        value={cefrLevel}
+                        onChange={(event) => setCefrLevel(event.target.value)}
+                        placeholder="Trình độ (A1, A2...)"
+                        aria-label="Trình độ CEFR"
+                        className="min-h-10 bg-background font-mono text-xs"
+                      />
+                    </div>
+
+                    <Input
+                      value={exampleEn}
+                      onChange={(event) => setExampleEn(event.target.value)}
+                      placeholder="Câu ví dụ tiếng Anh"
+                      aria-label="Câu ví dụ tiếng Anh"
+                      className="min-h-10 bg-background"
+                    />
+                    <Input
+                      value={exampleVi}
+                      onChange={(event) => setExampleVi(event.target.value)}
+                      placeholder="Dịch câu ví dụ tiếng Việt"
+                      aria-label="Dịch câu ví dụ"
+                      className="min-h-10 bg-background"
+                    />
+                  </>
+                )}
+
+                <Button
+                  type="submit"
+                  disabled={
+                    createCardMutation.isPending ||
+                    generateCardMutation.isPending ||
+                    !frontEn.trim() ||
+                    !backVi.trim()
+                  }
+                  className="min-h-11 w-full touch-manipulation active:scale-[0.99] sm:w-auto"
+                >
+                  <Plus
+                    className={cn('size-4', createCardMutation.isPending && 'animate-pulse')}
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                  <span className={cn(createCardMutation.isPending && 'animate-pulse')}>
+                    {createCardMutation.isPending
+                      ? 'Đang lưu thẻ...'
+                      : VI_COPY.flashcards.addCardSubmit}
+                  </span>
                 </Button>
               </form>
             </CardContent>
@@ -822,9 +792,8 @@ export function FlashcardWorkspace({
                   type="button"
                   variant={active ? 'default' : 'outline'}
                   size="sm"
-                  disabled={loadingFilter}
-                  onClick={() => void handleSelectFilter(option.id)}
-                  className="min-h-9 rounded-full px-3.5 text-xs"
+                  onClick={() => handleSelectFilter(option.id)}
+                  className="min-h-9 touch-manipulation rounded-full px-3.5 text-xs active:scale-[0.98]"
                 >
                   {option.label}
                 </Button>
@@ -835,10 +804,39 @@ export function FlashcardWorkspace({
 
         <Separator />
 
-        {loadingFilter ? (
-          <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" strokeWidth={1.75} aria-hidden="true" />
-            <span>Đang tải danh sách thẻ...</span>
+        {showNotebookSkeleton ? (
+          <div
+            aria-live="polite"
+            aria-label="Đang tải danh sách thẻ"
+            className="space-y-3"
+          >
+            {[0, 1, 2].map((index) => (
+              <Card key={index} className="border-border bg-card py-4 shadow-xs">
+                <CardContent className="space-y-3 px-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <div className="flex items-center gap-2">
+                        <Skeleton className="h-5 w-32" />
+                        <Skeleton className="h-3.5 w-20" />
+                      </div>
+                      <Skeleton className="h-4 w-44" />
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <Skeleton className="size-8 rounded-full" />
+                      <Skeleton className="size-8 rounded-full" />
+                    </div>
+                  </div>
+                  <Skeleton className="h-3.5 w-11/12" />
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <div className="flex items-center gap-1.5">
+                      <Skeleton className="h-5 w-10 rounded-full" />
+                      <Skeleton className="h-5 w-20 rounded-full" />
+                    </div>
+                    <Skeleton className="h-8 w-20 rounded-lg" />
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         ) : filteredNotebookCards.length === 0 ? (
           <Card className="border-border bg-card shadow-xs">

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BookOpenText, Home, Layers, LogOut, Map, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { LinkPendingBar } from '@/components/ui/link-pending';
 import { VI_COPY } from '@/copy/vi';
 import { cn } from '@/lib/utils';
 
@@ -60,8 +61,9 @@ export function AppShell({
         >
           <Link
             href="/"
-            className="flex min-w-0 items-center gap-2.5 rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-w-0 touch-manipulation items-center gap-2.5 rounded-lg py-1 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
+            <LinkPendingBar />
             <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-accent-foreground">
               <BookOpenText className="size-4" strokeWidth={1.75} aria-hidden="true" />
             </span>
@@ -88,6 +90,7 @@ export function AppShell({
                     )}
                   >
                     <Link href={href} aria-current={active ? 'page' : undefined}>
+                      <LinkPendingBar />
                       <Icon className="size-4" strokeWidth={1.75} aria-hidden="true" />
                       <span>{label}</span>
                     </Link>
@@ -153,6 +156,7 @@ export function AppShell({
                 )}
               >
                 <Link href={href} aria-current={active ? 'page' : undefined}>
+                  <LinkPendingBar />
                   <Icon className="size-4" strokeWidth={1.75} aria-hidden="true" />
                   <span>{label}</span>
                 </Link>
