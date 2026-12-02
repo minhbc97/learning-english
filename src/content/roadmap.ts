@@ -32,13 +32,13 @@ export const TOEIC_TRACK: TrackDefinition = {
     {
       id: 'stage-0',
       order: 0,
-      titleVi: 'Chặng 0 — Khởi động từ con số 0 (44 âm IPA & Nền sơ khai)',
+      titleVi: 'Chặng 0 — Khởi động từ con số 0 (44 âm IPA & Bước đệm Chặng 1)',
       cefrRange: 'Pre-A1 (Mất gốc)',
       toeicRange: '0 → 150 TOEIC',
-      referenceBook: 'Bảng phiên âm 44 âm IPA & Nền sơ khai',
+      referenceBook: 'Bảng phiên âm 44 âm IPA & Bước đệm vào Chặng 1',
       referenceVideoUrl: 'https://www.youtube.com/watch?v=wKEI9n_Xs5Q',
       descriptionVi:
-        'Dành cho người bắt đầu lại từ đầu: làm chủ toàn bộ 44 âm IPA, trọng âm từ, cách đọc phiên âm từ điển và ghép những câu giao tiếp đầu tiên.',
+        'Dành cho người bắt đầu lại từ đầu: làm chủ toàn bộ 44 âm IPA, trọng âm, nối âm, đuôi -s/-ed, khung câu S–V–O, phân biệt to be / do-does và số đếm – câu hỏi Wh- để bước êm vào Chặng 1.',
       status: 'ready',
       lessons: STAGE_0_OUTLINES,
     },

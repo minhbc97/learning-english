@@ -23,8 +23,8 @@ describe('Stage 1 curriculum, 4-stage roadmap & ContentRepository', () => {
     expect(stages[3].status).toBe('coming_soon');
     expect(stages[4].status).toBe('coming_soon');
 
-    // Stage outlines match Stage 0 (Pre-A1) + Spec Section 2.3
-    expect(stages[0].lessons).toHaveLength(8);  // s0-01..s0-08
+    // Stage outlines match Stage 0 (Pre-A1 IPA + Bridge) + Spec Section 2.3
+    expect(stages[0].lessons).toHaveLength(15); // s0-01..s0-14 + s0-check
     expect(stages[1].lessons).toHaveLength(13); // s1-01..s1-12 + s1-check
     expect(stages[2].lessons).toHaveLength(12); // s2-01..s2-11 + s2-check
     expect(stages[3].lessons).toHaveLength(16); // s3-01..s3-15 + s3-check
