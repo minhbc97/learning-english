@@ -1,6 +1,17 @@
 import { APP_DEFAULTS } from '@/config/constants';
 import type { LessonOutline, TrackDefinition, VocabTopicOutline } from '@/content/schema';
+import { STAGE_0_LESSONS } from '@/content/stage-0';
 import { STAGE_1_LESSONS } from '@/content/stage-1';
+
+const STAGE_0_OUTLINES: LessonOutline[] = STAGE_0_LESSONS.map((lesson) => ({
+  id: lesson.id,
+  unitLabel: lesson.unitLabel,
+  titleVi: lesson.titleVi,
+  grammarFocusEn: lesson.grammarFocusEn,
+  vocabTopicEn: lesson.vocabTopicEn,
+  kind: lesson.kind,
+  order: lesson.order,
+}));
 
 const STAGE_1_OUTLINES: LessonOutline[] = STAGE_1_LESSONS.map((lesson) => ({
   id: lesson.id,
@@ -14,10 +25,23 @@ const STAGE_1_OUTLINES: LessonOutline[] = STAGE_1_LESSONS.map((lesson) => ({
 
 export const TOEIC_TRACK: TrackDefinition = {
   id: APP_DEFAULTS.TRACK_ID,
-  titleVi: 'Lộ trình TOEIC 4 Kỹ năng (0 → 850+)',
+  titleVi: 'Lộ trình Từ con số 0 → 850+ TOEIC (4 Kỹ năng)',
   subtitleVi:
-    'Học gọn 6–8 phút mỗi ngày theo khung Very Easy TOEIC, Big Step TOEIC 1–3 và 600 Essential Words — kết hợp luyện Nghe, Nói, Đọc, Viết.',
+    'Bắt đầu từ bảng 44 âm IPA & ghép câu sơ khai cho người mất gốc, rồi đi tiếp Very Easy TOEIC, Big Step TOEIC 1–3 và 600 Essential Words.',
   stages: [
+    {
+      id: 'stage-0',
+      order: 0,
+      titleVi: 'Chặng 0 — Khởi động từ con số 0 (44 âm IPA & Nền sơ khai)',
+      cefrRange: 'Pre-A1 (Mất gốc)',
+      toeicRange: '0 → 150 TOEIC',
+      referenceBook: 'Bảng phiên âm 44 âm IPA & Nền sơ khai',
+      referenceVideoUrl: 'https://www.youtube.com/watch?v=wKEI9n_Xs5Q',
+      descriptionVi:
+        'Dành cho người bắt đầu lại từ đầu: làm chủ toàn bộ 44 âm IPA, trọng âm từ, cách đọc phiên âm từ điển và ghép những câu giao tiếp đầu tiên.',
+      status: 'ready',
+      lessons: STAGE_0_OUTLINES,
+    },
     {
       id: 'stage-1',
       order: 1,

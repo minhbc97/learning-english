@@ -178,7 +178,10 @@ export default async function HomePage() {
           </CardHeader>
 
           <CardContent className="space-y-4">
-            <Progress value={stagePercent} aria-label="Tiến độ Chặng 1" />
+            <Progress
+              value={stagePercent}
+              aria-label={summary.activeStage?.titleVi ?? VI_COPY.home.stageProgressLabel}
+            />
 
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs">

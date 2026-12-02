@@ -34,12 +34,18 @@ export default async function LessonPage({ params }: LessonPageProps) {
     throw err;
   }
 
+  const ipaFocusSounds =
+    detail.lesson.kind === 'lesson' && detail.lesson.ipaFocusSymbols?.length
+      ? services.contentRepo.getIpaSoundsBySymbols(detail.lesson.ipaFocusSymbols)
+      : [];
+
   return (
     <AppShell>
       <LessonRunner
         lesson={detail.lesson}
         initialProgress={detail.progress}
         initialTutorMessages={detail.tutorMessages}
+        ipaFocusSounds={ipaFocusSounds}
       />
     </AppShell>
   );

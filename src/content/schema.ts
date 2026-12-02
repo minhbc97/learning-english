@@ -98,9 +98,33 @@ const BaseLessonFields = {
   vocabTopicEn: z.string().min(1),
 };
 
+export const IpaGroupSchema = z.enum(['monophthong', 'diphthong', 'consonant']);
+export type IpaGroup = z.infer<typeof IpaGroupSchema>;
+
+export const IpaExampleSchema = z.object({
+  word: z.string().min(1),
+  phonetic: z.string().min(1),
+  meaningVi: z.string().min(1),
+  audioUrl: z.string().min(1).optional(),
+});
+export type IpaExample = z.infer<typeof IpaExampleSchema>;
+
+export const IpaSoundSchema = z.object({
+  symbol: z.string().min(1),
+  group: IpaGroupSchema,
+  labelVi: z.string().min(1),
+  mouthGuideVi: z.string().min(1),
+  vietTipVi: z.string().min(1),
+  voiced: z.boolean().optional(),
+  pairWith: z.string().min(1).optional(),
+  examples: z.array(IpaExampleSchema).min(2),
+});
+export type IpaSound = z.infer<typeof IpaSoundSchema>;
+
 export const StandardLessonSchema = z.object({
   ...BaseLessonFields,
   kind: z.literal('lesson'),
+  ipaFocusSymbols: z.array(z.string().min(1)).optional(),
   vocab: z.array(VocabItemSchema).min(4).max(6),
   grammar: GrammarTipSchema,
   listening: z.array(ListeningQuestionSchema).min(1),
@@ -139,11 +163,12 @@ export type LessonOutline = z.infer<typeof LessonOutlineSchema>;
 
 export const StageOutlineSchema = z.object({
   id: z.string().min(1),
-  order: z.number().int().positive(),
+  order: z.number().int().nonnegative(),
   titleVi: z.string().min(1),
   cefrRange: z.string().min(1),
   toeicRange: z.string().min(1),
   referenceBook: z.string().min(1),
+  referenceVideoUrl: z.string().url().optional(),
   descriptionVi: z.string().min(1),
   status: z.enum(['ready', 'coming_soon']),
   lessons: z.array(LessonOutlineSchema).min(1),

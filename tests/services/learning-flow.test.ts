@@ -73,9 +73,9 @@ describe('Task 6: Repositories & Domain Services Learning Flow', () => {
   });
 
   describe('Review Focus #3: Lesson completion, vocab seeding & idempotency', () => {
-    it('completing s1-01 seeds all vocab items once and logs 1 study day; re-completing seeds 0 new cards', async () => {
+    it('completing s0-01 seeds all vocab items once and logs 1 study day; re-completing seeds 0 new cards', async () => {
       const services = createAppServices(db, { aiProvider: mockAiProvider });
-      const lesson = contentRepository.getLessonById('s1-01');
+      const lesson = contentRepository.getLessonById('s0-01');
       expect(lesson).toBeDefined();
       expect(lesson?.kind).toBe('lesson');
       const expectedVocabCount = lesson?.kind === 'lesson' ? lesson.vocab.length : 0;
@@ -83,7 +83,7 @@ describe('Task 6: Repositories & Domain Services Learning Flow', () => {
 
       const firstResult = await services.lessonService.updateLessonProgress(
         userId,
-        's1-01',
+        's0-01',
         { status: 'completed', currentStep: AI_CONFIG.LESSON_TOTAL_STEPS, dateKey: '2026-12-01' },
         fixedNowMs
       );
@@ -94,7 +94,7 @@ describe('Task 6: Repositories & Domain Services Learning Flow', () => {
 
       const seededCards = await services.flashcardService.listFlashcards(userId, 'lesson', fixedNowMs);
       expect(seededCards).toHaveLength(expectedVocabCount);
-      expect(seededCards.every((card) => card.sourceLessonId === 's1-01')).toBe(true);
+      expect(seededCards.every((card) => card.sourceLessonId === 's0-01')).toBe(true);
       expect(seededCards.every((card) => card.nextReviewAt === fixedNowMs)).toBe(true);
 
       const summaryAfterFirst = await services.dashboardService.getDashboardSummary(
@@ -108,7 +108,7 @@ describe('Task 6: Repositories & Domain Services Learning Flow', () => {
 
       const secondResult = await services.lessonService.updateLessonProgress(
         userId,
-        's1-01',
+        's0-01',
         { status: 'completed', currentStep: AI_CONFIG.LESSON_TOTAL_STEPS, dateKey: '2026-12-01' },
         fixedNowMs + 60_000
       );
@@ -131,7 +131,7 @@ describe('Task 6: Repositories & Domain Services Learning Flow', () => {
       // Reviewing an already-completed lesson must never downgrade status back to in_progress
       const reviewStepResult = await services.lessonService.updateLessonProgress(
         userId,
-        's1-01',
+        's0-01',
         { status: 'in_progress', currentStep: 2, dateKey: '2026-12-01' },
         fixedNowMs + 120_000
       );
@@ -144,7 +144,7 @@ describe('Task 6: Repositories & Domain Services Learning Flow', () => {
         fixedNowMs + 120_000
       );
       expect(summaryAfterReview.completedLessonsCount).toBe(1);
-      expect(summaryAfterReview.recommendedLesson?.id).toBe('s1-02');
+      expect(summaryAfterReview.recommendedLesson?.id).toBe('s0-02');
     });
 
     it('getLessonDetail returns lesson, progress, and recent tutorMessages or throws NotFoundError', async () => {

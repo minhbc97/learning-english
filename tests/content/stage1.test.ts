@@ -15,18 +15,20 @@ describe('Stage 1 curriculum, 4-stage roadmap & ContentRepository', () => {
     expect(() => TrackDefinitionSchema.parse(track)).not.toThrow();
 
     const stages = contentRepository.listStages(APP_DEFAULTS.TRACK_ID);
-    expect(stages).toHaveLength(4);
-    expect(stages.map((s) => s.id)).toEqual(['stage-1', 'stage-2', 'stage-3', 'stage-4']);
+    expect(stages).toHaveLength(5);
+    expect(stages.map((s) => s.id)).toEqual(['stage-0', 'stage-1', 'stage-2', 'stage-3', 'stage-4']);
     expect(stages[0].status).toBe('ready');
-    expect(stages[1].status).toBe('coming_soon');
+    expect(stages[1].status).toBe('ready');
     expect(stages[2].status).toBe('coming_soon');
     expect(stages[3].status).toBe('coming_soon');
+    expect(stages[4].status).toBe('coming_soon');
 
-    // Stage outlines match Spec Section 2.3
-    expect(stages[0].lessons).toHaveLength(13);
-    expect(stages[1].lessons).toHaveLength(12); // s2-01..s2-11 + s2-check
-    expect(stages[2].lessons).toHaveLength(16); // s3-01..s3-15 + s3-check
-    expect(stages[3].lessons).toHaveLength(14); // s4-01..s4-10 + s4-test-1..4
+    // Stage outlines match Stage 0 (Pre-A1) + Spec Section 2.3
+    expect(stages[0].lessons).toHaveLength(8);  // s0-01..s0-08
+    expect(stages[1].lessons).toHaveLength(13); // s1-01..s1-12 + s1-check
+    expect(stages[2].lessons).toHaveLength(12); // s2-01..s2-11 + s2-check
+    expect(stages[3].lessons).toHaveLength(16); // s3-01..s3-15 + s3-check
+    expect(stages[4].lessons).toHaveLength(14); // s4-01..s4-10 + s4-test-1..4
 
     expect(contentRepository.getTrack('unknown-track')).toBeUndefined();
     expect(contentRepository.listStages('unknown-track')).toEqual([]);

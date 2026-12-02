@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { AudioPlayButton } from '@/components/features/audio/AudioPlayButton';
+import { IpaSoundBoard } from '@/components/features/ipa/IpaSoundBoard';
 import {
   SpeakingPracticeStep,
   type SpeakingOutcome,
@@ -35,6 +36,7 @@ import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
 import type {
   AnyLesson,
+  IpaSound,
   ListeningQuestion,
   ReadingQuestion,
 } from '@/content/schema';
@@ -47,6 +49,7 @@ interface LessonRunnerProps {
   lesson: AnyLesson;
   initialProgress: LessonProgressRow | null;
   initialTutorMessages: TutorMessageRow[];
+  ipaFocusSounds?: IpaSound[];
 }
 
 interface ProgressApiResponse {
@@ -78,6 +81,7 @@ export function LessonRunner({
   lesson,
   initialProgress,
   initialTutorMessages,
+  ipaFocusSounds = [],
 }: LessonRunnerProps) {
   const stepLabels =
     lesson.kind === 'mini_check' ? VI_COPY.lesson.miniCheckSteps : VI_COPY.lesson.steps;
@@ -509,6 +513,15 @@ export function LessonRunner({
 
       {lesson.kind === 'lesson' && currentStep === 1 ? (
         <section className="space-y-4">
+          {ipaFocusSounds.length > 0 ? (
+            <IpaSoundBoard
+              sounds={ipaFocusSounds}
+              mode="lesson"
+              titleVi={`Các âm IPA của bài hôm nay (${ipaFocusSounds.length} âm)`}
+              subtitleVi="Chạm vào từng ký hiệu để nghe mẫu, xem cách đặt môi lưỡi rồi đọc theo nhé."
+            />
+          ) : null}
+
           <div className="space-y-1">
             <h2 className="font-serif text-xl font-normal tracking-tight text-foreground">
               Từ vựng trọng tâm hôm nay ({lesson.vocab.length} từ)

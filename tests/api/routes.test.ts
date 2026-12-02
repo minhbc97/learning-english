@@ -402,24 +402,24 @@ describe('Task 7: API Route Handlers', () => {
       expect((await notFoundRes.json()).error.code).toBe('NOT_FOUND');
     });
 
-    it('POST /api/lessons/s1-01/progress seeds flashcards and makes them appear in GET /api/flashcards?filter=due', async () => {
+    it('POST /api/lessons/s0-01/progress seeds flashcards and makes them appear in GET /api/flashcards?filter=due', async () => {
       const invalidRes = await postLessonProgress(
-        jsonRequest('http://localhost/api/lessons/s1-01/progress', 'POST', {
+        jsonRequest('http://localhost/api/lessons/s0-01/progress', 'POST', {
           status: 'completed',
           currentStep: AI_CONFIG.LESSON_TOTAL_STEPS + 1,
         }),
-        { params: Promise.resolve({ id: 's1-01' }) },
+        { params: Promise.resolve({ id: 's0-01' }) },
       );
       expect(invalidRes.status).toBe(400);
       expect((await invalidRes.json()).error.code).toBe('VALIDATION_ERROR');
 
       const completeRes = await postLessonProgress(
-        jsonRequest('http://localhost/api/lessons/s1-01/progress', 'POST', {
+        jsonRequest('http://localhost/api/lessons/s0-01/progress', 'POST', {
           status: 'completed',
           currentStep: AI_CONFIG.LESSON_TOTAL_STEPS,
           dateKey: '2026-12-01',
         }),
-        { params: Promise.resolve({ id: 's1-01' }) },
+        { params: Promise.resolve({ id: 's0-01' }) },
       );
       expect(completeRes.status).toBe(200);
       const completeBody = await completeRes.json();

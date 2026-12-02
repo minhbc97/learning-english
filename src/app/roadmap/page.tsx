@@ -10,7 +10,9 @@ import {
   CircleDot,
   Clock,
   GraduationCap,
+  Volume2,
 } from 'lucide-react';
+import { IpaSoundBoard } from '@/components/features/ipa/IpaSoundBoard';
 import { AppShell } from '@/components/layout/AppShell';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -41,6 +43,8 @@ export default async function RoadmapPage() {
   const services = await getAppServices();
   const stages = services.contentRepo.listStages();
   const topics = services.contentRepo.listVocabTopics();
+  const ipaSounds = services.contentRepo.listIpaSounds();
+  const stage0VideoUrl = stages.find((s) => s.referenceVideoUrl)?.referenceVideoUrl;
   const lessonsWithProgress = await services.lessonService.listLessonsWithProgress(user.id);
 
   const progressMap = new Map(
@@ -57,6 +61,41 @@ export default async function RoadmapPage() {
           <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
             {VI_COPY.roadmap.subtitle}
           </p>
+        </section>
+
+        <section>
+          <details className="group rounded-xl border border-border bg-card shadow-xs">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-6">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+                  <Volume2 className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="font-serif text-lg font-normal text-foreground">
+                    Bảng 44 âm IPA tương tác (tra nhanh bất cứ lúc nào)
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Bấm vào bất kỳ âm nào để nghe mẫu, xem khẩu hình miệng và mẹo tránh lỗi người Việt
+                  </p>
+                </div>
+              </div>
+              <ChevronDown
+                className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+            </summary>
+
+            <div className="border-t border-border p-4 sm:p-6">
+              <IpaSoundBoard
+                sounds={ipaSounds}
+                mode="full"
+                titleVi="Bảng phiên âm quốc tế IPA (44 âm)"
+                subtitleVi="12 nguyên âm đơn · 8 nguyên âm đôi · 24 phụ âm — chạm vào ký hiệu để nghe ngay."
+                referenceVideoUrl={stage0VideoUrl}
+              />
+            </div>
+          </details>
         </section>
 
         <div className="space-y-8">
