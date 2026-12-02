@@ -1,8 +1,7 @@
 'use client';
 
 import { type FormEvent, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Lock } from 'lucide-react';
+import { Loader2, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -15,7 +14,6 @@ import { Input } from '@/components/ui/input';
 import { VI_COPY } from '@/copy/vi';
 
 export default function UnlockPage() {
-  const router = useRouter();
   const [passcode, setPasscode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -39,17 +37,17 @@ export default function UnlockPage() {
           error?: { message?: string };
         } | null;
         setError(body?.error?.message ?? VI_COPY.errors.invalidPasscode);
+        setSubmitting(false);
         return;
       }
 
       const rawNext = new URLSearchParams(window.location.search).get('next');
       const target =
         rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/';
-      router.replace(target);
-      router.refresh();
+      // Single clean navigation (keeps spinner active until destination renders)
+      window.location.assign(target);
     } catch {
       setError(VI_COPY.errors.internal);
-    } finally {
       setSubmitting(false);
     }
   }
@@ -84,8 +82,7 @@ export default function UnlockPage() {
                 aria-label={VI_COPY.unlock.title}
                 aria-invalid={error ? true : undefined}
                 disabled={submitting}
-                autoFocus
-                className="min-h-11 bg-background"
+                className="min-h-11 touch-manipulation bg-background text-base sm:text-sm"
               />
               {error ? (
                 <p role="alert" className="text-sm text-destructive">
@@ -97,9 +94,16 @@ export default function UnlockPage() {
             <Button
               type="submit"
               disabled={submitting || !passcode.trim()}
-              className="min-h-11 w-full"
+              className="min-h-11 w-full touch-manipulation active:scale-[0.99]"
             >
-              {VI_COPY.unlock.submit}
+              {submitting ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" strokeWidth={1.75} aria-hidden="true" />
+                  <span>{VI_COPY.unlock.submitting}</span>
+                </>
+              ) : (
+                <span>{VI_COPY.unlock.submit}</span>
+              )}
             </Button>
           </form>
         </CardContent>

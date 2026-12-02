@@ -16,9 +16,10 @@ interface LessonPageProps {
 export default async function LessonPage({ params }: LessonPageProps) {
   const cookieStore = await cookies();
   const token = cookieStore.get(AUTH_CONFIG.SESSION_COOKIE_NAME)?.value;
-  const user = await getAuthProvider().getCurrentUser(token);
+  const auth = getAuthProvider();
+  const user = await auth.getCurrentUser(token);
   if (!user) {
-    redirect('/unlock');
+    redirect(auth.getLoginPath());
   }
 
   const { id } = await params;
@@ -40,7 +41,11 @@ export default async function LessonPage({ params }: LessonPageProps) {
       : [];
 
   return (
-    <AppShell>
+    <AppShell
+      userDisplayName={user.displayName}
+      showLogout={auth.isEnabled()}
+      loginPath={auth.getLoginPath()}
+    >
       <LessonRunner
         lesson={detail.lesson}
         initialProgress={detail.progress}

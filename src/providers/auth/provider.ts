@@ -1,5 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { APP_DEFAULTS, AUTH_CONFIG } from '@/config/constants';
+import { type ConfiguredAccount } from './accounts';
 
 export interface AuthUser {
   id: string;
@@ -9,6 +10,8 @@ export interface AuthUser {
 
 export interface AuthProvider {
   isEnabled(): boolean;
+  hasAccounts(): boolean;
+  getLoginPath(): '/login' | '/unlock';
   verifyPasscode(input: string): boolean;
   createSessionToken(userId: string, nowMs?: number): string;
   verifySessionToken(token: string | undefined, nowMs?: number): { userId: string } | null;
@@ -18,6 +21,7 @@ export interface AuthProvider {
 export interface PasscodeAuthConfig {
   passcode: string;
   secret: string;
+  accounts?: ConfiguredAccount[];
 }
 
 function sha256Digest(value: string): Buffer {
@@ -42,7 +46,10 @@ function makeOwnerUser(id: string): AuthUser {
 
 export function createPasscodeAuthProvider(config: PasscodeAuthConfig): AuthProvider {
   const configuredPasscode = config.passcode.trim();
-  const enabled = configuredPasscode.length > 0;
+  const configuredAccounts = config.accounts ?? [];
+  const accountById = new Map(configuredAccounts.map((acc) => [acc.id, acc]));
+  const hasAccounts = configuredAccounts.length > 0;
+  const enabled = hasAccounts || configuredPasscode.length > 0;
   const secret = config.secret;
 
   return {
@@ -50,8 +57,16 @@ export function createPasscodeAuthProvider(config: PasscodeAuthConfig): AuthProv
       return enabled;
     },
 
+    hasAccounts(): boolean {
+      return hasAccounts;
+    },
+
+    getLoginPath(): '/login' | '/unlock' {
+      return hasAccounts ? '/login' : '/unlock';
+    },
+
     verifyPasscode(input: string): boolean {
-      if (!enabled) return true;
+      if (!configuredPasscode) return !hasAccounts;
       return timingSafeCompare(input, configuredPasscode);
     },
 
@@ -86,6 +101,19 @@ export function createPasscodeAuthProvider(config: PasscodeAuthConfig): AuthProv
 
       const verified = this.verifySessionToken(cookieValue);
       if (!verified) return null;
+
+      const matched = accountById.get(verified.userId);
+      if (matched) {
+        return {
+          id: matched.id,
+          role: matched.role,
+          displayName: matched.displayName,
+        };
+      }
+
+      if (hasAccounts && verified.userId !== APP_DEFAULTS.OWNER_USER_ID) {
+        return null;
+      }
 
       return makeOwnerUser(verified.userId);
     },

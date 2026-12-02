@@ -25,8 +25,11 @@ export function getDb(): AppDb {
 }
 
 const SCHEMA_STATEMENTS = [
+  'PRAGMA foreign_keys = ON',
   `CREATE TABLE IF NOT EXISTS users (
     id TEXT PRIMARY KEY NOT NULL,
+    username TEXT,
+    password_hash TEXT,
     display_name TEXT NOT NULL DEFAULT 'Bạn',
     email TEXT,
     role TEXT NOT NULL DEFAULT 'owner',
@@ -34,6 +37,7 @@ const SCHEMA_STATEMENTS = [
     daily_goal_minutes INTEGER NOT NULL DEFAULT 10,
     created_at INTEGER NOT NULL
   )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS users_username_idx ON users (username)`,
   `CREATE TABLE IF NOT EXISTS lesson_progress (
     id TEXT PRIMARY KEY NOT NULL,
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -108,10 +112,26 @@ const SCHEMA_STATEMENTS = [
    ON ai_usage_logs (user_id, created_at)`,
 ];
 
+const UPGRADE_STATEMENTS = [
+  'ALTER TABLE users ADD COLUMN username TEXT',
+  'ALTER TABLE users ADD COLUMN password_hash TEXT',
+  'CREATE UNIQUE INDEX IF NOT EXISTS users_username_idx ON users (username)',
+];
+
 export async function ensureSchema(db: AppDb): Promise<void> {
-  await db.$client.execute('PRAGMA foreign_keys = ON');
-  for (const sql of SCHEMA_STATEMENTS) {
-    await db.$client.execute(sql);
+  // Single batch round-trip dramatically reduces Vercel -> Turso cold-start latency
+  try {
+    await db.$client.batch(SCHEMA_STATEMENTS, 'write');
+  } catch {
+    // Fallback if an existing DB already has users table without username column
+    for (const sql of UPGRADE_STATEMENTS) {
+      try {
+        await db.$client.execute(sql);
+      } catch {
+        // Ignore "duplicate column name" when already upgraded
+      }
+    }
+    await db.$client.batch(SCHEMA_STATEMENTS, 'write');
   }
 }
 

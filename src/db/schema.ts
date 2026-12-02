@@ -1,15 +1,21 @@
 import { sqliteTable, text, integer, real, uniqueIndex, index } from 'drizzle-orm/sqlite-core';
 import { APP_DEFAULTS, SRS_CONFIG } from '@/config/constants';
 
-export const users = sqliteTable('users', {
-  id: text('id').primaryKey(),
-  displayName: text('display_name').notNull().default(APP_DEFAULTS.OWNER_DISPLAY_NAME),
-  email: text('email'),
-  role: text('role', { enum: ['owner', 'learner', 'admin'] }).notNull().default('owner'),
-  currentTrackId: text('current_track_id').notNull().default(APP_DEFAULTS.TRACK_ID),
-  dailyGoalMinutes: integer('daily_goal_minutes').notNull().default(APP_DEFAULTS.DAILY_GOAL_MINUTES),
-  createdAt: integer('created_at').notNull(),
-});
+export const users = sqliteTable(
+  'users',
+  {
+    id: text('id').primaryKey(),
+    username: text('username'),
+    passwordHash: text('password_hash'),
+    displayName: text('display_name').notNull().default(APP_DEFAULTS.OWNER_DISPLAY_NAME),
+    email: text('email'),
+    role: text('role', { enum: ['owner', 'learner', 'admin'] }).notNull().default('owner'),
+    currentTrackId: text('current_track_id').notNull().default(APP_DEFAULTS.TRACK_ID),
+    dailyGoalMinutes: integer('daily_goal_minutes').notNull().default(APP_DEFAULTS.DAILY_GOAL_MINUTES),
+    createdAt: integer('created_at').notNull(),
+  },
+  (table) => [uniqueIndex('users_username_idx').on(table.username)]
+);
 
 export const lessonProgress = sqliteTable(
   'lesson_progress',

@@ -34,9 +34,10 @@ export const dynamic = 'force-dynamic';
 export default async function HomePage() {
   const cookieStore = await cookies();
   const token = cookieStore.get(AUTH_CONFIG.SESSION_COOKIE_NAME)?.value;
-  const user = await getAuthProvider().getCurrentUser(token);
+  const auth = getAuthProvider();
+  const user = await auth.getCurrentUser(token);
   if (!user) {
-    redirect('/unlock');
+    redirect(auth.getLoginPath());
   }
 
   const services = await getAppServices();
@@ -56,7 +57,11 @@ export default async function HomePage() {
       : 0;
 
   return (
-    <AppShell>
+    <AppShell
+      userDisplayName={user.displayName}
+      showLogout={auth.isEnabled()}
+      loginPath={auth.getLoginPath()}
+    >
       <div className="space-y-6">
         <section className="space-y-1.5">
           <h1 className="font-serif text-3xl font-normal tracking-tight text-foreground">

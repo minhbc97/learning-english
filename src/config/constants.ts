@@ -62,7 +62,9 @@ export const AUTH_CONFIG = {
   DEV_FALLBACK_SECRET: 'local-dev-auth-secret-change-in-prod',
   MIN_PRODUCTION_SECRET_LENGTH: 32,
   PUBLIC_PATHS: [
+    '/login',
     '/unlock',
+    '/api/auth/login',
     '/api/auth/unlock',
     '/api/auth/logout',
     '/api/health',

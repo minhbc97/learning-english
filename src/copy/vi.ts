@@ -9,8 +9,9 @@ export const VI_COPY = {
     flashcards: 'Thẻ nhớ',
   },
   errors: {
-    unauthorized: 'Bạn cần nhập mã PIN để tiếp tục.',
+    unauthorized: 'Bạn cần đăng nhập để tiếp tục.',
     invalidPasscode: 'Mã PIN chưa đúng, bạn thử lại nhé.',
+    invalidCredentials: 'Tên tài khoản hoặc mật khẩu chưa đúng, bạn kiểm tra lại nhé.',
     validation: 'Dữ liệu gửi lên chưa hợp lệ, bạn kiểm tra lại giúp mình nhé.',
     notFound: 'Không tìm thấy nội dung bạn yêu cầu.',
     aiUnavailable: 'Gia sư AI đang bận một chút, bạn có thể học tiếp và thử lại sau nhé.',
@@ -95,5 +96,17 @@ export const VI_COPY = {
     subtitle: 'Nhập mã PIN cá nhân để đồng bộ tiến độ học và thẻ ghi nhớ của bạn.',
     placeholder: 'Nhập mã PIN...',
     submit: 'Vào học ngay',
+    submitting: 'Đang mở khóa...',
+  },
+  login: {
+    title: 'Đăng nhập vào góc học của bạn',
+    subtitle: 'Mỗi tài khoản lưu riêng tiến độ bài học, thẻ ghi nhớ SRS và lịch sử gia sư AI.',
+    usernameLabel: 'Tên tài khoản',
+    usernamePlaceholder: 'Ví dụ: account_anh',
+    passwordLabel: 'Mật khẩu',
+    passwordPlaceholder: 'Nhập mật khẩu...',
+    submit: 'Đăng nhập',
+    submitting: 'Đang đăng nhập...',
+    logout: 'Đăng xuất',
   },
 } as const;

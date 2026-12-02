@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { AUTH_CONFIG } from '@/config/constants';
 import { getEnv } from '@/config/env';
 import { VI_COPY } from '@/copy/vi';
+import { parseConfiguredAccounts } from '@/providers/auth/accounts';
 
 function isPublicPath(pathname: string): boolean {
   return AUTH_CONFIG.PUBLIC_PATHS.some(
@@ -52,7 +53,10 @@ async function verifySessionTokenEdge(
 
 export async function middleware(request: NextRequest): Promise<NextResponse> {
   const env = getEnv();
-  if (!env.APP_PASSCODE.trim()) {
+  const hasAccounts = parseConfiguredAccounts(env.AUTH_ACCOUNTS).length > 0;
+  const hasPasscode = env.APP_PASSCODE.trim().length > 0;
+
+  if (!hasAccounts && !hasPasscode) {
     return NextResponse.next();
   }
 
@@ -79,13 +83,13 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
     );
   }
 
-  const unlockUrl = request.nextUrl.clone();
-  unlockUrl.pathname = '/unlock';
-  unlockUrl.search = '';
+  const authUrl = request.nextUrl.clone();
+  authUrl.pathname = hasAccounts ? '/login' : '/unlock';
+  authUrl.search = '';
   if (pathname !== '/') {
-    unlockUrl.searchParams.set('next', `${pathname}${search}`);
+    authUrl.searchParams.set('next', `${pathname}${search}`);
   }
-  return NextResponse.redirect(unlockUrl);
+  return NextResponse.redirect(authUrl);
 }
 
 export const config = {
