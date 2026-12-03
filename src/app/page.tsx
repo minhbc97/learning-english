@@ -68,7 +68,7 @@ export default async function HomePage() {
       >
         <div className="flex items-start gap-3">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-accent-foreground">
-            {summary.dueCardsCount > 0 ? (
+            {summary.dueCardsCount > 0 || summary.totalCardsCount === 0 ? (
               <Layers className="size-5" strokeWidth={1.75} aria-hidden="true" />
             ) : (
               <CheckCircle2 className="size-5 text-success" strokeWidth={1.75} aria-hidden="true" />
@@ -77,13 +77,15 @@ export default async function HomePage() {
           <div className="space-y-1">
             <p className="text-sm font-medium text-foreground">
               {summary.dueCardsCount > 0
-                ? `Có ${summary.dueCardsCount} thẻ đang đến lịch nhắc ôn`
-                : VI_COPY.home.allCardsCaughtUp}
+                ? VI_COPY.home.dueCardsTitle(summary.dueCardsCount)
+                : summary.totalCardsCount > 0
+                  ? VI_COPY.home.allCardsCaughtUp
+                  : VI_COPY.home.noCardsYet}
             </p>
             <p className="text-xs leading-relaxed text-muted-foreground">
               {summary.totalCardsCount > 0
-                ? `Sổ từ của bạn hiện có ${summary.totalCardsCount} thẻ từ vựng.`
-                : 'Học xong bài đầu tiên, từ mới sẽ tự động lưu vào Thẻ ghi nhớ.'}
+                ? VI_COPY.home.cardsTotalHint(summary.totalCardsCount)
+                : VI_COPY.home.noCardsYetHint}
             </p>
           </div>
         </div>
@@ -108,27 +110,31 @@ export default async function HomePage() {
 
   const stageProgressCard = (
     <Card className="border-border bg-secondary/50 shadow-xs">
-      <CardHeader className="space-y-2 pb-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="space-y-0.5">
-            <p className="text-xs font-medium text-muted-foreground">
-              {VI_COPY.home.stageProgressLabel}
-            </p>
-            <CardTitle className="font-serif text-lg font-normal text-foreground">
-              {summary.activeStage?.titleVi ?? VI_COPY.roadmap.title}
-            </CardTitle>
-          </div>
-          <Badge variant="outline" className="rounded-full bg-card font-mono text-xs">
-            {summary.completedLessonsCount}/{summary.totalStageLessons} bài
-          </Badge>
-        </div>
+      <CardHeader className="gap-1.5">
+        <p className="text-xs font-medium text-muted-foreground">
+          {VI_COPY.home.stageProgressLabel}
+        </p>
+        <CardTitle className="font-serif text-lg font-normal leading-snug text-foreground">
+          {summary.activeStage?.titleVi ?? VI_COPY.roadmap.title}
+        </CardTitle>
       </CardHeader>
 
       <CardContent className="space-y-4">
-        <Progress
-          value={stagePercent}
-          aria-label={summary.activeStage?.titleVi ?? VI_COPY.home.stageProgressLabel}
-        />
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <span>
+              <strong className="font-medium text-foreground">
+                {summary.completedLessonsCount}/{summary.totalStageLessons}
+              </strong>{' '}
+              bài đã xong
+            </span>
+            <span className="font-mono">{stagePercent}%</span>
+          </div>
+          <Progress
+            value={stagePercent}
+            aria-label={summary.activeStage?.titleVi ?? VI_COPY.home.stageProgressLabel}
+          />
+        </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs">
@@ -146,7 +152,7 @@ export default async function HomePage() {
             <Link href="/roadmap">
               <LinkPendingBar />
               <Map className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-              <span>Xem toàn bộ lộ trình</span>
+              <span>{VI_COPY.home.viewRoadmap}</span>
             </Link>
           </Button>
         </div>
@@ -177,7 +183,7 @@ export default async function HomePage() {
             <Card className="min-w-0 border-border bg-card shadow-xs lg:col-span-7">
               <CardHeader className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Badge className="rounded-full bg-primary/15 px-3 py-1 font-normal text-primary hover:bg-primary/15">
+                  <Badge className="rounded-full bg-primary/10 px-3 py-1 font-medium text-accent-foreground">
                     {VI_COPY.home.dailyCardEyebrow}
                   </Badge>
                   <div className="flex items-center gap-1.5">
@@ -202,17 +208,17 @@ export default async function HomePage() {
 
               <CardContent className="space-y-4">
                 <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-secondary-foreground">
-                    <Clock className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-                    <span>~{recommended.estimatedMinutes} phút</span>
+                  <span className="inline-flex max-w-full items-start gap-1.5 rounded-lg bg-secondary px-3 py-1.5 leading-snug text-secondary-foreground">
+                    <Clock className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    <span className="min-w-0 break-words">{VI_COPY.home.lessonMinutes(recommended.estimatedMinutes)}</span>
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-secondary-foreground">
-                    <BookOpen className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-                    <span>{recommended.grammarFocusEn}</span>
+                  <span className="inline-flex max-w-full items-start gap-1.5 rounded-lg bg-secondary px-3 py-1.5 leading-snug text-secondary-foreground">
+                    <BookOpen className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    <span className="min-w-0 break-words">{recommended.grammarFocusEn}</span>
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-secondary-foreground">
-                    <Tag className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-                    <span>{recommended.vocabTopicEn}</span>
+                  <span className="inline-flex max-w-full items-start gap-1.5 rounded-lg bg-secondary px-3 py-1.5 leading-snug text-secondary-foreground">
+                    <Tag className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    <span className="min-w-0 break-words">{recommended.vocabTopicEn}</span>
                   </span>
                 </div>
               </CardContent>

@@ -72,16 +72,16 @@ export default async function RoadmapPage() {
 
         <section>
           <details className="group rounded-xl border border-border bg-card shadow-xs">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-6">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-6">
               <div className="flex min-w-0 items-center gap-3">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
                   <Volume2 className="size-4" strokeWidth={1.75} aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <p className="font-serif text-lg font-normal text-foreground">
-                    Bảng 44 âm IPA tương tác (tra nhanh bất cứ lúc nào)
+                  <p className="font-serif text-base font-normal leading-snug text-foreground sm:text-lg">
+                    Bảng 44 âm IPA · tra nhanh bất cứ lúc nào
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                     Bấm vào bất kỳ âm nào để nghe mẫu, xem khẩu hình miệng và mẹo tránh lỗi người Việt
                   </p>
                 </div>

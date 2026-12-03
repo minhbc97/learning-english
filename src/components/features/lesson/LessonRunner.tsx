@@ -472,7 +472,7 @@ export function LessonRunner({
             <span>{progressPercent}%</span>
           </div>
           <Progress value={progressPercent} aria-label="Tiến độ bài học" />
-          <div className="flex flex-wrap gap-1.5 pt-1">
+          <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pt-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
             {stepLabels.map((label, index) => {
               const stepNumber = index + 1;
               const isCurrent = stepNumber === currentStep;
@@ -484,8 +484,9 @@ export function LessonRunner({
                   variant="ghost"
                   size="xs"
                   onClick={() => handleStepChange(stepNumber)}
+                  aria-current={isCurrent ? 'step' : undefined}
                   className={cn(
-                    'min-h-8 rounded-full px-3 text-xs',
+                    'min-h-11 shrink-0 touch-manipulation whitespace-nowrap rounded-full px-3.5 text-xs sm:min-h-9',
                     isCurrent && 'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground',
                     !isCurrent && isPast && 'bg-secondary text-foreground',
                     !isCurrent && !isPast && 'text-muted-foreground'

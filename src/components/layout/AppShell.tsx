@@ -19,15 +19,20 @@ interface AppShellProps {
 
 const NAV_ITEMS = [
   { href: '/', label: VI_COPY.nav.home, icon: Home },
-  { href: '/roadmap', label: VI_COPY.nav.roadmap, icon: Map },
+  { href: '/roadmap', label: VI_COPY.nav.roadmap, icon: Map, also: ['/lessons'] },
   { href: '/flashcards', label: VI_COPY.nav.flashcards, icon: Layers },
 ] as const;
 
-function isRouteActive(pathname: string, href: string): boolean {
+function matchesRoute(pathname: string, href: string): boolean {
   if (href === '/') {
     return pathname === '/';
   }
   return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function isRouteActive(pathname: string, item: (typeof NAV_ITEMS)[number]): boolean {
+  const related: readonly string[] = 'also' in item ? item.also : [];
+  return [item.href, ...related].some((href) => matchesRoute(pathname, href));
 }
 
 export function AppShell({
@@ -68,8 +73,9 @@ export function AppShell({
 
           <div className="flex shrink-0 items-center gap-1.5">
             <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 sm:flex">
-              {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-                const active = isRouteActive(pathname, href);
+              {NAV_ITEMS.map((item) => {
+                const { href, label, icon: Icon } = item;
+                const active = isRouteActive(pathname, item);
                 return (
                   <Button
                     key={href}
@@ -130,8 +136,9 @@ export function AppShell({
         className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm sm:hidden"
       >
         <div className="mx-auto grid max-w-2xl grid-cols-3 gap-1 px-2 py-1.5">
-          {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-            const active = isRouteActive(pathname, href);
+          {NAV_ITEMS.map((item) => {
+            const { href, label, icon: Icon } = item;
+            const active = isRouteActive(pathname, item);
             return (
               <Button
                 key={href}

@@ -182,13 +182,13 @@ export function IpaSoundBoard({
       <CardHeader className="space-y-3 px-4 sm:px-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
-            <div className="flex items-center gap-2">
+            <div className="flex items-start gap-2">
               <Volume2
-                className="size-4 shrink-0 text-primary"
+                className="mt-1.5 size-4 shrink-0 text-primary"
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
-              <CardTitle className="font-serif text-xl font-normal tracking-tight text-foreground">
+              <CardTitle className="font-serif text-lg font-normal leading-snug tracking-tight text-foreground sm:text-xl">
                 {resolvedTitle}
               </CardTitle>
             </div>
