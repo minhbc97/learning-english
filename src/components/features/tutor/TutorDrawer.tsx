@@ -101,7 +101,7 @@ export function TutorDrawer({
       <SheetTrigger asChild>
         <Button
           type="button"
-          className="fixed bottom-20 right-4 z-40 min-h-11 rounded-full px-4 shadow-sm sm:bottom-6 sm:right-6"
+          className="fixed bottom-[4.75rem] right-3 z-40 min-h-11 rounded-full px-3.5 shadow-md sm:bottom-6 sm:right-6 sm:px-4"
         >
           <MessageCircleQuestion className="size-4" strokeWidth={1.75} aria-hidden="true" />
           <span>{VI_COPY.lesson.askTutor}</span>

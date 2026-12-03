@@ -173,8 +173,8 @@ export default async function HomePage() {
         </section>
 
         {recommended ? (
-          <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-            <Card className="border-border bg-card shadow-xs lg:col-span-7">
+          <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+            <Card className="min-w-0 border-border bg-card shadow-xs lg:col-span-7">
               <CardHeader className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Badge className="rounded-full bg-primary/15 px-3 py-1 font-normal text-primary hover:bg-primary/15">
@@ -231,13 +231,13 @@ export default async function HomePage() {
               </CardFooter>
             </Card>
 
-            <div className="space-y-6 lg:col-span-5">
+            <div className="min-w-0 space-y-6 lg:col-span-5">
               {dueCardsCard}
               {stageProgressCard}
             </div>
           </div>
         ) : (
-          <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+          <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
             {dueCardsCard}
             {stageProgressCard}
           </div>

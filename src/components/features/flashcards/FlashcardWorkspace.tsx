@@ -4,7 +4,6 @@ import { type FormEvent, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   CheckCircle2,
-  ChevronDown,
   ChevronUp,
   Layers,
   Plus,
@@ -317,12 +316,12 @@ export function FlashcardWorkspace({
   }
 
   return (
-    <Tabs defaultValue="review" className="space-y-5">
-      <TabsList className="grid h-11 w-full max-w-md grid-cols-2 rounded-xl bg-muted p-1">
-        <TabsTrigger value="review" className="min-h-9 rounded-lg text-sm">
+    <Tabs defaultValue="review" className="min-w-0 space-y-5">
+      <TabsList className="grid h-auto min-h-11 w-full max-w-md grid-cols-2 rounded-xl bg-muted p-1">
+        <TabsTrigger value="review" className="min-h-9 rounded-lg px-2 py-1.5 text-xs sm:text-sm">
           {VI_COPY.flashcards.tabReview}
         </TabsTrigger>
-        <TabsTrigger value="notebook" className="min-h-9 rounded-lg text-sm">
+        <TabsTrigger value="notebook" className="min-h-9 rounded-lg px-2 py-1.5 text-xs sm:text-sm">
           {VI_COPY.flashcards.tabNotebook}
         </TabsTrigger>
       </TabsList>
@@ -360,7 +359,7 @@ export function FlashcardWorkspace({
         {currentCard ? (
           <div className="space-y-4">
             <Card className="min-h-72 justify-between border-border bg-card shadow-xs">
-              <CardHeader className="flex-row items-center justify-between gap-2">
+              <CardHeader className="flex flex-row items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Badge variant="outline" className="rounded-full font-mono text-xs">
                     {currentCard.cefrLevel}
@@ -614,8 +613,8 @@ export function FlashcardWorkspace({
 
       <TabsContent value="notebook" className="space-y-4">
         <Card className="border-border bg-card shadow-xs">
-          <CardHeader className="flex-row items-center justify-between gap-3 space-y-0">
-            <div>
+          <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0">
+            <div className="min-w-0">
               <CardTitle className="font-serif text-lg font-normal tracking-tight text-foreground">
                 Thêm từ mới vào Sổ từ
               </CardTitle>
@@ -628,15 +627,14 @@ export function FlashcardWorkspace({
               variant={addOpen ? 'secondary' : 'outline'}
               size="sm"
               onClick={() => setAddOpen((prev) => !prev)}
-              className="min-h-10 rounded-lg"
+              className="min-h-10 shrink-0 rounded-lg"
             >
-              <Plus className="size-4" strokeWidth={1.75} aria-hidden="true" />
-              <span>{addOpen ? 'Thu gọn' : 'Thêm thẻ'}</span>
               {addOpen ? (
-                <ChevronUp className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+                <ChevronUp className="size-4" strokeWidth={1.75} aria-hidden="true" />
               ) : (
-                <ChevronDown className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+                <Plus className="size-4" strokeWidth={1.75} aria-hidden="true" />
               )}
+              <span>{addOpen ? 'Thu gọn' : 'Thêm thẻ'}</span>
             </Button>
           </CardHeader>
 
@@ -808,7 +806,7 @@ export function FlashcardWorkspace({
           <div
             aria-live="polite"
             aria-label="Đang tải danh sách thẻ"
-            className="grid gap-3.5 md:grid-cols-2"
+            className="grid min-w-0 grid-cols-1 gap-3.5 md:grid-cols-2"
           >
             {[0, 1, 2, 3].map((index) => (
               <Card key={index} className="border-border bg-card py-4 shadow-xs">
@@ -845,9 +843,9 @@ export function FlashcardWorkspace({
             </CardContent>
           </Card>
         ) : (
-          <div className="grid gap-3.5 md:grid-cols-2">
+          <div className="grid min-w-0 grid-cols-1 gap-3.5 md:grid-cols-2">
             {filteredNotebookCards.map((card) => (
-              <Card key={card.id} className="border-border bg-card py-4 shadow-xs">
+              <Card key={card.id} className="min-w-0 border-border bg-card py-4 shadow-xs">
                 <CardContent className="space-y-2.5 px-5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 space-y-1">

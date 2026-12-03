@@ -326,11 +326,11 @@ export default async function RoadmapPage() {
                       </Badge>
                     </div>
 
-                    <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="grid min-w-0 grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
                       {stageTopics.map((topic) => (
                         <div
                           key={topic.number}
-                          className="rounded-lg border border-border bg-background p-3"
+                          className="min-w-0 rounded-lg border border-border bg-background p-3"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-mono text-xs text-primary">

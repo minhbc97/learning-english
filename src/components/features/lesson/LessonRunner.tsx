@@ -431,7 +431,7 @@ export function LessonRunner({
   }
 
   return (
-    <div className="space-y-6 pb-16">
+    <div className="min-w-0 space-y-6 pb-24 sm:pb-12">
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Button
@@ -519,9 +519,9 @@ export function LessonRunner({
             </p>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
             {lesson.vocab.map((item) => (
-              <Card key={item.frontEn} className="border-border bg-card shadow-xs">
+              <Card key={item.frontEn} className="min-w-0 border-border bg-card shadow-xs">
                 <CardHeader className="space-y-2">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1">
@@ -591,13 +591,15 @@ export function LessonRunner({
                   <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     Cặp từ dễ nhầm trong TOEIC
                   </p>
-                  <div className="grid gap-3 md:grid-cols-2">
+                  <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">
                     {lesson.grammar.confusedWords.map((pair) => (
                       <div
                         key={pair.pair}
-                        className="rounded-xl border border-border bg-secondary/60 p-3.5 text-sm"
+                        className="min-w-0 rounded-xl border border-border bg-secondary/60 p-3.5 text-sm"
                       >
-                        <p className="font-mono text-xs font-medium text-primary">{pair.pair}</p>
+                        <p className="break-words font-mono text-xs font-medium text-primary">
+                          {pair.pair}
+                        </p>
                         <p className="mt-1 leading-relaxed text-foreground">{pair.explanationVi}</p>
                       </div>
                     ))}
@@ -611,13 +613,13 @@ export function LessonRunner({
                 <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                   Mẫu câu dùng ngay
                 </p>
-                <div className="grid gap-3 md:grid-cols-2">
+                <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">
                   {lesson.grammar.patterns.map((pattern) => (
                     <div
                       key={pattern.templateEn}
-                      className="space-y-2 rounded-xl border border-border bg-background p-4"
+                      className="min-w-0 space-y-2 rounded-xl border border-border bg-background p-4"
                     >
-                      <p className="font-mono text-sm font-medium text-primary">
+                      <p className="break-words font-mono text-sm font-medium text-primary">
                         {pattern.templateEn}
                       </p>
                       <p className="text-xs text-muted-foreground">{pattern.meaningVi}</p>
@@ -650,9 +652,9 @@ export function LessonRunner({
               Chọn đáp án để xem giải thích ngay — sai cũng không sao, xem giải thích là nhớ luôn.
             </p>
           </div>
-          <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-            {renderListeningSection(lesson.listening)}
-            {renderReadingSection(lesson.reading)}
+          <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
+            <div className="min-w-0">{renderListeningSection(lesson.listening)}</div>
+            <div className="min-w-0">{renderReadingSection(lesson.reading)}</div>
           </div>
         </section>
       ) : null}
