@@ -167,7 +167,7 @@ export default async function RoadmapPage() {
                   </CardHeader>
 
                   <CardContent>
-                    <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+                    <div className="grid min-w-0 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
                       {stage.lessons.map((lesson) => {
                         const progressEntry = progressMap.get(lesson.id);
                         const status = progressEntry?.status ?? 'not_started';
@@ -326,7 +326,7 @@ export default async function RoadmapPage() {
                       </Badge>
                     </div>
 
-                    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
                       {stageTopics.map((topic) => (
                         <div
                           key={topic.number}

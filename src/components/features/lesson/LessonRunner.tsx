@@ -519,44 +519,46 @@ export function LessonRunner({
             </p>
           </div>
 
-          {lesson.vocab.map((item) => (
-            <Card key={item.frontEn} className="border-border bg-card shadow-xs">
-              <CardHeader className="space-y-2">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-baseline gap-2.5">
-                      <CardTitle className="font-serif text-2xl font-normal tracking-tight text-foreground">
-                        {item.frontEn}
-                      </CardTitle>
-                      <span className="font-mono text-sm text-muted-foreground">
-                        {item.phonetic}
-                      </span>
+          <div className="grid gap-4 md:grid-cols-2">
+            {lesson.vocab.map((item) => (
+              <Card key={item.frontEn} className="border-border bg-card shadow-xs">
+                <CardHeader className="space-y-2">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-baseline gap-2.5">
+                        <CardTitle className="font-serif text-2xl font-normal tracking-tight text-foreground">
+                          {item.frontEn}
+                        </CardTitle>
+                        <span className="font-mono text-sm text-muted-foreground">
+                          {item.phonetic}
+                        </span>
+                      </div>
+                      <p className="text-base font-medium text-primary">{item.backVi}</p>
                     </div>
-                    <p className="text-base font-medium text-primary">{item.backVi}</p>
+                    <Badge variant="secondary" className="rounded-full font-mono text-xs">
+                      {item.stressGuide}
+                    </Badge>
                   </div>
-                  <Badge variant="secondary" className="rounded-full font-mono text-xs">
-                    {item.stressGuide}
-                  </Badge>
-                </div>
-                <AudioPlayButton text={item.frontEn} audioUrl={item.audioUrl} compact />
-              </CardHeader>
+                  <AudioPlayButton text={item.frontEn} audioUrl={item.audioUrl} compact />
+                </CardHeader>
 
-              <CardContent className="space-y-3">
-                <div className="rounded-xl border border-border bg-accent p-3 text-xs leading-relaxed text-accent-foreground">
-                  <span className="font-medium">Mẹo phát âm: </span>
-                  {item.pronunciationTipVi}
-                </div>
+                <CardContent className="space-y-3">
+                  <div className="rounded-xl border border-border bg-accent p-3 text-xs leading-relaxed text-accent-foreground">
+                    <span className="font-medium">Mẹo phát âm: </span>
+                    {item.pronunciationTipVi}
+                  </div>
 
-                <div className="space-y-1.5 rounded-xl border border-border bg-secondary/50 p-3.5">
-                  <p className="text-sm font-medium leading-snug text-foreground">
-                    {item.exampleEn}
-                  </p>
-                  <p className="text-xs leading-relaxed text-muted-foreground">{item.exampleVi}</p>
-                  <AudioPlayButton text={item.exampleEn} compact showSlow={false} className="pt-1" />
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+                  <div className="space-y-1.5 rounded-xl border border-border bg-secondary/50 p-3.5">
+                    <p className="text-sm font-medium leading-snug text-foreground">
+                      {item.exampleEn}
+                    </p>
+                    <p className="text-xs leading-relaxed text-muted-foreground">{item.exampleVi}</p>
+                    <AudioPlayButton text={item.exampleEn} compact showSlow={false} className="pt-1" />
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </section>
       ) : null}
 
@@ -589,7 +591,7 @@ export function LessonRunner({
                   <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     Cặp từ dễ nhầm trong TOEIC
                   </p>
-                  <div className="grid gap-2.5">
+                  <div className="grid gap-3 md:grid-cols-2">
                     {lesson.grammar.confusedWords.map((pair) => (
                       <div
                         key={pair.pair}
@@ -609,27 +611,29 @@ export function LessonRunner({
                 <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                   Mẫu câu dùng ngay
                 </p>
-                {lesson.grammar.patterns.map((pattern) => (
-                  <div
-                    key={pattern.templateEn}
-                    className="space-y-2 rounded-xl border border-border bg-background p-4"
-                  >
-                    <p className="font-mono text-sm font-medium text-primary">
-                      {pattern.templateEn}
-                    </p>
-                    <p className="text-xs text-muted-foreground">{pattern.meaningVi}</p>
-                    <div className="space-y-1 pt-1">
-                      <p className="text-sm font-medium text-foreground">{pattern.exampleEn}</p>
-                      <p className="text-xs text-muted-foreground">{pattern.exampleVi}</p>
-                      <AudioPlayButton
-                        text={pattern.exampleEn}
-                        compact
-                        showSlow={false}
-                        className="pt-1"
-                      />
+                <div className="grid gap-3 md:grid-cols-2">
+                  {lesson.grammar.patterns.map((pattern) => (
+                    <div
+                      key={pattern.templateEn}
+                      className="space-y-2 rounded-xl border border-border bg-background p-4"
+                    >
+                      <p className="font-mono text-sm font-medium text-primary">
+                        {pattern.templateEn}
+                      </p>
+                      <p className="text-xs text-muted-foreground">{pattern.meaningVi}</p>
+                      <div className="space-y-1 pt-1">
+                        <p className="text-sm font-medium text-foreground">{pattern.exampleEn}</p>
+                        <p className="text-xs text-muted-foreground">{pattern.exampleVi}</p>
+                        <AudioPlayButton
+                          text={pattern.exampleEn}
+                          compact
+                          showSlow={false}
+                          className="pt-1"
+                        />
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -646,21 +650,27 @@ export function LessonRunner({
               Chọn đáp án để xem giải thích ngay — sai cũng không sao, xem giải thích là nhớ luôn.
             </p>
           </div>
-          {renderListeningSection(lesson.listening)}
-          {renderReadingSection(lesson.reading)}
+          <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+            {renderListeningSection(lesson.listening)}
+            {renderReadingSection(lesson.reading)}
+          </div>
         </section>
       ) : null}
 
       {lesson.kind === 'lesson' && currentStep === 4 ? (
-        <WritingPracticeStep
-          prompt={lesson.writing}
-          cefrLevel={lesson.cefrLevel}
-          onEvaluated={setWritingResult}
-        />
+        <div className="max-w-4xl">
+          <WritingPracticeStep
+            prompt={lesson.writing}
+            cefrLevel={lesson.cefrLevel}
+            onEvaluated={setWritingResult}
+          />
+        </div>
       ) : null}
 
       {lesson.kind === 'lesson' && currentStep === 5 ? (
-        <SpeakingPracticeStep prompt={lesson.speaking} onEvaluated={setSpeakingOutcome} />
+        <div className="max-w-4xl">
+          <SpeakingPracticeStep prompt={lesson.speaking} onEvaluated={setSpeakingOutcome} />
+        </div>
       ) : null}
 
       {lesson.kind === 'mini_check' && currentStep === 1 ? (
@@ -692,15 +702,19 @@ export function LessonRunner({
       ) : null}
 
       {lesson.kind === 'mini_check' && currentStep === 3 ? (
-        <WritingPracticeStep
-          prompt={lesson.writing}
-          cefrLevel={lesson.cefrLevel}
-          onEvaluated={setWritingResult}
-        />
+        <div className="max-w-4xl">
+          <WritingPracticeStep
+            prompt={lesson.writing}
+            cefrLevel={lesson.cefrLevel}
+            onEvaluated={setWritingResult}
+          />
+        </div>
       ) : null}
 
       {lesson.kind === 'mini_check' && currentStep === 4 ? (
-        <SpeakingPracticeStep prompt={lesson.speaking} onEvaluated={setSpeakingOutcome} />
+        <div className="max-w-4xl">
+          <SpeakingPracticeStep prompt={lesson.speaking} onEvaluated={setSpeakingOutcome} />
+        </div>
       ) : null}
 
       <div className="space-y-2.5 pt-2">

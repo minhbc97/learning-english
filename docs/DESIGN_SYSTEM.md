@@ -41,7 +41,7 @@ Tài liệu quy chuẩn bắt buộc (Single Source of Truth) cho toàn bộ mã
   * Body Copy: `text-sm leading-relaxed`
   * Meta / Caption / Phonetic: `text-xs text-muted-foreground`
 * **Layout & Viewport:**
-  * Container chuẩn cho mọi trang học: `mx-auto w-full max-w-2xl px-4 pb-24 pt-6` (tối ưu tập trung một cột như sách học, không dàn trải loãng trên màn hình lớn; `max-w-4xl` chỉ dùng cho `/roadmap` khi cần xem tổng quan).
+  * Container chuẩn cho mọi trang học: `mx-auto w-full max-w-6xl px-4 pb-24 pt-6 sm:px-6 sm:pb-12 sm:pt-8 lg:px-8` (mobile 1 cột gọn gàng; desktop tận dụng grid 2–3 cột thoáng mắt, giữ riêng các khu vực đọc/ôn tập tập trung như thẻ flashcard ở `max-w-2xl` hoặc form luyện viết/nói ở `max-w-4xl`).
   * Chiều cao toàn màn hình luôn dùng `min-h-[100dvh]` (cấm `h-screen` để tránh giật thanh địa chỉ trên iOS Safari).
   * Touch target tối thiểu trên mobile: `min-h-11` (`44px`) cho mọi nút bấm chính, nút mic, nút đánh giá SRS.
 * **Radius & Elevation:**

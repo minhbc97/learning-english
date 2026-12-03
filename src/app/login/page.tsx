@@ -55,7 +55,7 @@ export default function LoginPage() {
 
   return (
     <main className="flex min-h-[100dvh] items-center justify-center bg-background px-4 py-8">
-      <Card className="w-full max-w-sm border-border bg-card shadow-xs">
+      <Card className="w-full max-w-md border-border bg-card shadow-xs">
         <CardHeader className="space-y-3">
           <div className="flex size-11 items-center justify-center rounded-full bg-secondary text-accent-foreground">
             <LogIn className="size-5" strokeWidth={1.75} aria-hidden="true" />

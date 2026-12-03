@@ -318,7 +318,7 @@ export function FlashcardWorkspace({
 
   return (
     <Tabs defaultValue="review" className="space-y-5">
-      <TabsList className="grid h-11 w-full grid-cols-2 rounded-xl bg-muted p-1">
+      <TabsList className="grid h-11 w-full max-w-md grid-cols-2 rounded-xl bg-muted p-1">
         <TabsTrigger value="review" className="min-h-9 rounded-lg text-sm">
           {VI_COPY.flashcards.tabReview}
         </TabsTrigger>
@@ -327,7 +327,7 @@ export function FlashcardWorkspace({
         </TabsTrigger>
       </TabsList>
 
-      <TabsContent value="review" className="space-y-4">
+      <TabsContent value="review" className="mx-auto w-full max-w-2xl space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Badge variant="secondary" className="rounded-full px-3 py-1 font-normal">
             <Layers className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -808,9 +808,9 @@ export function FlashcardWorkspace({
           <div
             aria-live="polite"
             aria-label="Đang tải danh sách thẻ"
-            className="space-y-3"
+            className="grid gap-3.5 md:grid-cols-2"
           >
-            {[0, 1, 2].map((index) => (
+            {[0, 1, 2, 3].map((index) => (
               <Card key={index} className="border-border bg-card py-4 shadow-xs">
                 <CardContent className="space-y-3 px-5">
                   <div className="flex items-start justify-between gap-3">
@@ -845,7 +845,7 @@ export function FlashcardWorkspace({
             </CardContent>
           </Card>
         ) : (
-          <div className="space-y-3">
+          <div className="grid gap-3.5 md:grid-cols-2">
             {filteredNotebookCards.map((card) => (
               <Card key={card.id} className="border-border bg-card py-4 shadow-xs">
                 <CardContent className="space-y-2.5 px-5">
