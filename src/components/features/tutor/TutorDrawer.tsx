@@ -101,10 +101,11 @@ export function TutorDrawer({
       <SheetTrigger asChild>
         <Button
           type="button"
-          className="fixed bottom-[4.75rem] right-3 z-40 min-h-11 rounded-full px-3.5 shadow-md sm:bottom-6 sm:right-6 sm:px-4"
+          aria-label={VI_COPY.lesson.askTutor}
+          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 z-40 size-12 rounded-full p-0 shadow-lg sm:bottom-6 sm:right-6 sm:h-11 sm:w-auto sm:px-4"
         >
-          <MessageCircleQuestion className="size-4" strokeWidth={1.75} aria-hidden="true" />
-          <span>{VI_COPY.lesson.askTutor}</span>
+          <MessageCircleQuestion className="size-5 sm:size-4" strokeWidth={1.75} aria-hidden="true" />
+          <span className="hidden sm:inline">{VI_COPY.lesson.askTutor}</span>
         </Button>
       </SheetTrigger>
 
@@ -117,7 +118,7 @@ export function TutorDrawer({
             <span className="flex size-8 items-center justify-center rounded-full bg-secondary text-accent-foreground">
               <Sparkles className="size-4" strokeWidth={1.75} aria-hidden="true" />
             </span>
-            <SheetTitle className="font-serif text-lg font-normal tracking-tight text-foreground">
+            <SheetTitle className="text-lg font-semibold tracking-tight text-foreground">
               {VI_COPY.lesson.tutorTitle}
             </SheetTitle>
           </div>

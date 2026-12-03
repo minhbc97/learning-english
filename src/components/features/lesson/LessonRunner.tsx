@@ -202,7 +202,7 @@ export function LessonRunner({
           const isCorrect = selected === question.correctIndex;
 
           return (
-            <Card key={question.id} className="border-border bg-card shadow-xs">
+            <Card key={question.id} className="border-border bg-card">
               <CardHeader className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Badge variant="secondary" className="rounded-full font-normal">
@@ -213,7 +213,7 @@ export function LessonRunner({
                     Câu nghe {idx + 1}/{questions.length}
                   </span>
                 </div>
-                <CardTitle className="font-serif text-lg font-normal tracking-tight text-foreground">
+                <CardTitle className="text-lg font-semibold tracking-tight text-foreground">
                   Nghe câu hỏi và chọn đáp án phù hợp nhất
                 </CardTitle>
               </CardHeader>
@@ -291,7 +291,7 @@ export function LessonRunner({
           const isCorrect = selected === question.correctIndex;
 
           return (
-            <Card key={question.id} className="border-border bg-card shadow-xs">
+            <Card key={question.id} className="border-border bg-card">
               <CardHeader className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Badge variant="secondary" className="rounded-full font-normal">
@@ -372,7 +372,7 @@ export function LessonRunner({
   if (completed) {
     return (
       <div className="space-y-6">
-        <Card className="border-border bg-card shadow-xs">
+        <Card className="border-border bg-card">
           <CardHeader className="items-start space-y-3">
             <div className="flex size-12 items-center justify-center rounded-full bg-success/15 text-success">
               <CheckCircle2 className="size-6" strokeWidth={1.75} aria-hidden="true" />
@@ -381,7 +381,7 @@ export function LessonRunner({
               <Badge variant="secondary" className="rounded-full font-normal">
                 {lesson.unitLabel} · {lesson.cefrLevel}
               </Badge>
-              <CardTitle className="font-serif text-2xl font-normal tracking-tight text-foreground">
+              <CardTitle className="text-2xl font-semibold tracking-tight text-foreground">
                 {VI_COPY.lesson.completedTitle}
               </CardTitle>
               <CardDescription className="text-sm leading-relaxed text-muted-foreground">
@@ -396,7 +396,7 @@ export function LessonRunner({
             <CardContent>
               <div className="flex items-center justify-between rounded-xl border border-border bg-secondary/60 px-4 py-3.5">
                 <span className="text-sm text-muted-foreground">Điểm tổng hợp Mini-Check</span>
-                <span className="font-serif text-2xl font-normal text-foreground">
+                <span className="text-2xl font-semibold text-foreground">
                   {finalScore}/100
                 </span>
               </div>
@@ -457,7 +457,7 @@ export function LessonRunner({
         </div>
 
         <div className="space-y-1.5">
-          <h1 className="font-serif text-2xl font-normal tracking-tight text-foreground sm:text-3xl">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             {lesson.titleVi}
           </h1>
           <p className="text-sm leading-relaxed text-muted-foreground">{lesson.subtitleVi}</p>
@@ -512,7 +512,7 @@ export function LessonRunner({
           ) : null}
 
           <div className="space-y-1">
-            <h2 className="font-serif text-xl font-normal tracking-tight text-foreground">
+            <h2 className="text-xl font-semibold tracking-tight text-foreground">
               Từ vựng trọng tâm hôm nay ({lesson.vocab.length} từ)
             </h2>
             <p className="text-sm text-muted-foreground">
@@ -522,12 +522,12 @@ export function LessonRunner({
 
           <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
             {lesson.vocab.map((item) => (
-              <Card key={item.frontEn} className="min-w-0 border-border bg-card shadow-xs">
+              <Card key={item.frontEn} className="min-w-0 border-border bg-card">
                 <CardHeader className="space-y-2">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-baseline gap-2.5">
-                        <CardTitle className="font-serif text-2xl font-normal tracking-tight text-foreground">
+                        <CardTitle className="text-2xl font-semibold tracking-tight text-foreground">
                           {item.frontEn}
                         </CardTitle>
                         <span className="font-mono text-sm text-muted-foreground">
@@ -565,12 +565,12 @@ export function LessonRunner({
 
       {lesson.kind === 'lesson' && currentStep === 2 ? (
         <section className="space-y-4">
-          <Card className="border-border bg-card shadow-xs">
+          <Card className="border-border bg-card">
             <CardHeader className="space-y-2">
               <Badge variant="secondary" className="rounded-full font-normal">
                 {lesson.grammarFocusEn}
               </Badge>
-              <CardTitle className="font-serif text-xl font-normal tracking-tight text-foreground">
+              <CardTitle className="text-xl font-semibold tracking-tight text-foreground">
                 {lesson.grammar.titleVi}
               </CardTitle>
               <CardDescription className="text-sm leading-relaxed text-foreground">
@@ -646,7 +646,7 @@ export function LessonRunner({
       {lesson.kind === 'lesson' && currentStep === 3 ? (
         <section className="space-y-6">
           <div className="space-y-1">
-            <h2 className="font-serif text-xl font-normal tracking-tight text-foreground">
+            <h2 className="text-xl font-semibold tracking-tight text-foreground">
               Luyện nhanh Nghe & Đọc
             </h2>
             <p className="text-sm text-muted-foreground">
@@ -679,7 +679,7 @@ export function LessonRunner({
       {lesson.kind === 'mini_check' && currentStep === 1 ? (
         <section className="space-y-4">
           <div className="space-y-1">
-            <h2 className="font-serif text-xl font-normal tracking-tight text-foreground">
+            <h2 className="text-xl font-semibold tracking-tight text-foreground">
               Phần 1 · Nghe hiểu ngắn
             </h2>
             <p className="text-sm text-muted-foreground">
@@ -693,7 +693,7 @@ export function LessonRunner({
       {lesson.kind === 'mini_check' && currentStep === 2 ? (
         <section className="space-y-4">
           <div className="space-y-1">
-            <h2 className="font-serif text-xl font-normal tracking-tight text-foreground">
+            <h2 className="text-xl font-semibold tracking-tight text-foreground">
               Phần 2 · Đọc hiểu & Ngữ pháp
             </h2>
             <p className="text-sm text-muted-foreground">

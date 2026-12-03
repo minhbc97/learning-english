@@ -2,10 +2,10 @@ import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import {
-  ArrowRight,
   BookMarked,
   CheckCircle2,
   ChevronDown,
+  ChevronRight,
   Circle,
   CircleDot,
   Clock,
@@ -15,13 +15,6 @@ import {
 import { IpaSoundBoard } from '@/components/features/ipa/IpaSoundBoard';
 import { AppShell } from '@/components/layout/AppShell';
 import { Badge } from '@/components/ui/badge';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { LinkPendingBar } from '@/components/ui/link-pending';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
@@ -60,9 +53,9 @@ export default async function RoadmapPage() {
       showLogout={auth.isEnabled()}
       loginPath={auth.getLoginPath()}
     >
-      <div className="space-y-8">
+      <div className="space-y-10">
         <section className="space-y-2">
-          <h1 className="font-serif text-3xl font-normal tracking-tight text-foreground">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             {VI_COPY.roadmap.title}
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
@@ -71,14 +64,14 @@ export default async function RoadmapPage() {
         </section>
 
         <section>
-          <details className="group rounded-xl border border-border bg-card shadow-xs">
+          <details className="group rounded-xl border border-border bg-card">
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-6">
               <div className="flex min-w-0 items-center gap-3">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
                   <Volume2 className="size-4" strokeWidth={1.75} aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <p className="font-serif text-base font-normal leading-snug text-foreground sm:text-lg">
+                  <p className="text-base font-semibold leading-snug text-foreground sm:text-lg">
                     Bảng 44 âm IPA · tra nhanh bất cứ lúc nào
                   </p>
                   <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
@@ -105,7 +98,7 @@ export default async function RoadmapPage() {
           </details>
         </section>
 
-        <div className="space-y-8">
+        <div className="space-y-12">
           {stages.map((stage) => {
             const isReady = stage.status === 'ready';
             const completedInStage = isReady
@@ -119,167 +112,126 @@ export default async function RoadmapPage() {
                 : 0;
 
             return (
-              <section key={stage.id} className="space-y-4">
-                <Card className="border-border bg-card shadow-xs">
-                  <CardHeader className="space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Badge
-                          variant={isReady ? 'default' : 'secondary'}
-                          className="rounded-full font-normal"
-                        >
-                          {isReady ? VI_COPY.roadmap.statusReady : VI_COPY.roadmap.statusComingSoon}
-                        </Badge>
-                        <Badge variant="outline" className="rounded-full font-mono text-xs">
-                          {stage.cefrRange}
-                        </Badge>
-                        <Badge variant="secondary" className="rounded-full text-xs font-normal">
-                          {stage.toeicRange}
-                        </Badge>
-                      </div>
-
-                      <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                        <GraduationCap className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-                        <span>{stage.referenceBook}</span>
+              <section key={stage.id} className="space-y-4" aria-labelledby={`stage-${stage.id}`}>
+                <header className="space-y-3">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                    <span className="font-medium text-foreground">{stage.cefrRange}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{stage.toeicRange}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="inline-flex min-w-0 items-center gap-1">
+                      <GraduationCap className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span className="min-w-0">{stage.referenceBook}</span>
+                    </span>
+                    {!isReady ? (
+                      <Badge variant="secondary" className="ml-1 font-normal">
+                        {VI_COPY.roadmap.statusComingSoon}
+                      </Badge>
+                    ) : null}
+                  </div>
+                  <h2
+                    id={`stage-${stage.id}`}
+                    className="text-xl font-semibold leading-snug tracking-tight text-foreground sm:text-2xl"
+                  >
+                    {stage.titleVi}
+                  </h2>
+                  <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
+                    {stage.descriptionVi}
+                  </p>
+                  {isReady ? (
+                    <div className="flex max-w-md items-center gap-3 pt-1">
+                      <Progress value={stagePercent} aria-label={stage.titleVi} className="h-1.5" />
+                      <span className="shrink-0 text-xs font-medium text-muted-foreground">
+                        {completedInStage}/{stage.lessons.length}
                       </span>
                     </div>
+                  ) : null}
+                </header>
 
-                    <div className="space-y-1">
-                      <CardTitle className="font-serif text-2xl font-normal tracking-tight text-foreground">
-                        {stage.titleVi}
-                      </CardTitle>
-                      <CardDescription className="text-sm leading-relaxed text-muted-foreground">
-                        {stage.descriptionVi}
-                      </CardDescription>
-                    </div>
+                <ol className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+                  {stage.lessons.map((lesson) => {
+                    const progressEntry = progressMap.get(lesson.id);
+                    const status = progressEntry?.status ?? 'not_started';
+                    const currentStep = progressEntry?.currentStep ?? 1;
+                    const miniCheckScore = progressEntry?.progress?.miniCheckScore ?? null;
 
-                    {isReady ? (
-                      <div className="space-y-1.5 pt-1">
-                        <div className="flex items-center justify-between text-xs text-muted-foreground">
-                          <span>Tiến độ chặng này</span>
-                          <span className="font-mono">
-                            {completedInStage}/{stage.lessons.length} bài ({stagePercent}%)
-                          </span>
-                        </div>
-                        <Progress value={stagePercent} aria-label={stage.titleVi} />
-                      </div>
-                    ) : null}
-                  </CardHeader>
+                    if (!isReady) {
+                      return (
+                        <li
+                          key={lesson.id}
+                          className="flex min-w-0 items-center gap-3 px-4 py-3.5 text-muted-foreground sm:px-5"
+                        >
+                          <Clock className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                          <span className="w-14 shrink-0 text-xs font-medium">{lesson.unitLabel}</span>
+                          <span className="min-w-0 flex-1 truncate text-sm">{lesson.titleVi}</span>
+                        </li>
+                      );
+                    }
 
-                  <CardContent>
-                    <div className="grid min-w-0 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                      {stage.lessons.map((lesson) => {
-                        const progressEntry = progressMap.get(lesson.id);
-                        const status = progressEntry?.status ?? 'not_started';
-                        const currentStep = progressEntry?.currentStep ?? 1;
-                        const miniCheckScore = progressEntry?.progress?.miniCheckScore ?? null;
+                    const statusLabel =
+                      status === 'completed'
+                        ? miniCheckScore !== null
+                          ? `${VI_COPY.roadmap.lessonDone} · ${miniCheckScore}/100`
+                          : VI_COPY.roadmap.lessonDone
+                        : status === 'in_progress'
+                          ? VI_COPY.roadmap.lessonInProgress(currentStep)
+                          : VI_COPY.roadmap.lessonNotStarted;
 
-                        if (!isReady) {
-                          return (
-                            <div
-                              key={lesson.id}
-                              className="flex min-w-0 flex-col justify-between gap-2 overflow-hidden rounded-xl border border-border bg-secondary/40 p-4"
-                            >
-                              <div className="min-w-0 space-y-1.5">
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <Badge
-                                    variant="outline"
-                                    className="rounded-full bg-background font-mono text-xs"
-                                  >
-                                    {lesson.unitLabel}
-                                  </Badge>
-                                  <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                                    <Clock className="size-3" strokeWidth={1.75} aria-hidden="true" />
-                                    <span>{VI_COPY.roadmap.statusComingSoon}</span>
-                                  </span>
-                                </div>
-                                <p className="text-sm font-medium leading-snug text-foreground">
-                                  {lesson.titleVi}
-                                </p>
-                              </div>
-                              <p className="truncate text-xs text-muted-foreground">
-                                {lesson.grammarFocusEn} · {lesson.vocabTopicEn}
-                              </p>
-                            </div>
-                          );
-                        }
-
-                        return (
-                          <Link
-                            key={lesson.id}
-                            href={`/lessons/${encodeURIComponent(lesson.id)}`}
-                            className={cn(
-                              'group flex min-w-0 touch-manipulation flex-col justify-between gap-3 overflow-hidden rounded-xl border border-border bg-background p-4 transition hover:border-primary/50 hover:bg-secondary/40 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                              status === 'completed' && 'bg-secondary/30'
-                            )}
-                          >
-                            <LinkPendingBar />
-                            <div className="min-w-0 space-y-2">
-                              <div className="flex flex-wrap items-center justify-between gap-2">
-                                <Badge variant="secondary" className="rounded-full font-mono text-xs">
-                                  {lesson.unitLabel}
-                                </Badge>
-
-                                <span
-                                  className={cn(
-                                    'inline-flex shrink-0 items-center gap-1 text-xs font-medium',
-                                    status === 'completed' && 'text-success',
-                                    status === 'in_progress' && 'text-primary',
-                                    status === 'not_started' && 'text-muted-foreground'
-                                  )}
-                                >
-                                  {status === 'completed' ? (
-                                    <CheckCircle2
-                                      className="size-3.5"
-                                      strokeWidth={1.75}
-                                      aria-hidden="true"
-                                    />
-                                  ) : status === 'in_progress' ? (
-                                    <CircleDot
-                                      className="size-3.5"
-                                      strokeWidth={1.75}
-                                      aria-hidden="true"
-                                    />
-                                  ) : (
-                                    <Circle
-                                      className="size-3.5"
-                                      strokeWidth={1.75}
-                                      aria-hidden="true"
-                                    />
-                                  )}
-                                  <span>
-                                    {status === 'completed'
-                                      ? miniCheckScore !== null
-                                        ? `${VI_COPY.roadmap.lessonDone} · ${miniCheckScore}/100`
-                                        : VI_COPY.roadmap.lessonDone
-                                      : status === 'in_progress'
-                                        ? VI_COPY.roadmap.lessonInProgress(currentStep)
-                                        : VI_COPY.roadmap.lessonNotStarted}
-                                  </span>
-                                </span>
-                              </div>
-
-                              <p className="text-base font-medium leading-snug text-foreground">
-                                {lesson.titleVi}
-                              </p>
-                            </div>
-
-                            <div className="flex min-w-0 items-center justify-between gap-2 text-xs text-muted-foreground">
-                              <span className="min-w-0 flex-1 truncate">
-                                {lesson.grammarFocusEn} · {lesson.vocabTopicEn}
+                    return (
+                      <li key={lesson.id}>
+                        <Link
+                          href={`/lessons/${encodeURIComponent(lesson.id)}`}
+                          className={cn(
+                            'group flex min-h-16 min-w-0 touch-manipulation items-center gap-3 px-4 py-3.5 transition-colors hover:bg-secondary/60 focus-visible:bg-secondary focus-visible:outline-none sm:px-5',
+                            status === 'in_progress' && 'bg-accent/60'
+                          )}
+                        >
+                          <LinkPendingBar />
+                          {status === 'completed' ? (
+                            <CheckCircle2
+                              className="size-5 shrink-0 text-success"
+                              strokeWidth={1.75}
+                              aria-hidden="true"
+                            />
+                          ) : status === 'in_progress' ? (
+                            <CircleDot
+                              className="size-5 shrink-0 text-primary"
+                              strokeWidth={1.75}
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <Circle
+                              className="size-5 shrink-0 text-border"
+                              strokeWidth={1.75}
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-baseline gap-2">
+                              <span className="shrink-0 text-xs font-medium text-muted-foreground">
+                                {lesson.unitLabel}
                               </span>
-                              <ArrowRight
-                                className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
-                                strokeWidth={1.75}
-                                aria-hidden="true"
-                              />
-                            </div>
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  </CardContent>
-                </Card>
+                              <span className="sr-only">· {statusLabel}</span>
+                            </span>
+                            <span className="block text-sm font-medium leading-snug text-foreground sm:text-[15px]">
+                              {lesson.titleVi}
+                            </span>
+                            <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                              {status === 'not_started'
+                                ? `${lesson.grammarFocusEn} · ${lesson.vocabTopicEn}`
+                                : statusLabel}
+                            </span>
+                          </span>
+                          <ChevronRight
+                            className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                          />
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ol>
               </section>
             );
           })}
@@ -288,14 +240,14 @@ export default async function RoadmapPage() {
         <Separator />
 
         <section>
-          <details className="group rounded-xl border border-border bg-card shadow-xs">
+          <details className="group rounded-xl border border-border bg-card">
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-6 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <div className="flex items-center gap-3">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-accent-foreground">
                   <BookMarked className="size-4" strokeWidth={1.75} aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="font-serif text-lg font-normal text-foreground">
+                  <p className="text-lg font-semibold text-foreground">
                     {VI_COPY.roadmap.topicsTitle}
                   </p>
                   <p className="text-xs text-muted-foreground">
@@ -318,7 +270,7 @@ export default async function RoadmapPage() {
                 return (
                   <div key={stage.id} className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="font-serif text-base font-normal text-foreground">
+                      <h3 className="text-base font-semibold text-foreground">
                         {stage.titleVi}
                       </h3>
                       <Badge variant="secondary" className="rounded-full font-mono text-xs">

@@ -330,7 +330,7 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
 
   return (
     <div className="space-y-4">
-      <Card className="border-border bg-card shadow-xs">
+      <Card className="border-border bg-card">
         <CardHeader className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="secondary" className="rounded-full font-normal">
@@ -341,7 +341,7 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
               {taskLabel}
             </Badge>
           </div>
-          <CardTitle className="font-serif text-xl font-normal tracking-tight text-foreground">
+          <CardTitle className="text-xl font-semibold tracking-tight text-foreground">
             Tập nói nhẹ nhàng trong {MAX_RECORDING_SECONDS} giây
           </CardTitle>
           <CardDescription className="text-sm leading-relaxed text-muted-foreground">
@@ -521,7 +521,7 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
         <Card
           aria-live="polite"
           aria-label="AI đang nghe và góp ý phát âm"
-          className="border-border bg-card shadow-xs"
+          className="border-border bg-card"
         >
           <CardHeader className="space-y-3">
             <Skeleton className="h-6 w-40 rounded-full" />
@@ -543,7 +543,7 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
           </CardContent>
         </Card>
       ) : speakingFeedback ? (
-        <Card className="border-border bg-card shadow-xs">
+        <Card className="border-border bg-card">
           <CardHeader className="space-y-2">
             <Badge
               variant="secondary"
@@ -586,7 +586,7 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
         <Card
           aria-live="polite"
           aria-label="AI đang chấm câu thay thế"
-          className="border-border bg-card shadow-xs"
+          className="border-border bg-card"
         >
           <CardHeader className="space-y-3">
             <Skeleton className="h-6 w-36 rounded-full" />
@@ -601,7 +601,7 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
           </CardContent>
         </Card>
       ) : fallbackFeedback ? (
-        <Card className="border-border bg-card shadow-xs">
+        <Card className="border-border bg-card">
           <CardHeader className="space-y-2">
             <Badge variant="secondary" className="rounded-full bg-success/15 text-success">
               <CheckCircle2 className="size-3.5" strokeWidth={1.75} aria-hidden="true" />

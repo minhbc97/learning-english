@@ -1,32 +1,62 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* Single source of truth synced from ./DESIGN.md (getdesign.md: claude) */
+/* Single source of truth synced from ./DESIGN.md ("Focus" — minimal, one accent, light + dark) */
 :root {
-  --background: #faf9f5;
-  --foreground: #141413;
+  color-scheme: light;
+  --background: #f7f8fa;
+  --foreground: #111827;
   --card: #ffffff;
-  --card-foreground: #141413;
+  --card-foreground: #111827;
   --popover: #ffffff;
-  --popover-foreground: #141413;
-  --primary: #cc785c;
+  --popover-foreground: #111827;
+  --primary: #1d4ed8;
   --primary-foreground: #ffffff;
-  --secondary: #f5f0e8;
-  --secondary-foreground: #252523;
-  --muted: #efe9de;
-  --muted-foreground: #6c6a64;
-  --accent: #f5f0e8;
-  --accent-foreground: #a9583e;
-  --success: #3e8e56;
+  --secondary: #eef1f5;
+  --secondary-foreground: #1f2937;
+  --muted: #eef1f5;
+  --muted-foreground: #5b6472;
+  --accent: #eaf0ff;
+  --accent-foreground: #1e40af;
+  --success: #15803d;
   --success-foreground: #ffffff;
-  --warning: #b8860b;
-  --warning-foreground: #141413;
-  --destructive: #c64545;
+  --warning: #b45309;
+  --warning-foreground: #ffffff;
+  --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --border: #e6dfd8;
-  --input: #e6dfd8;
-  --ring: #cc785c;
-  --radius: 0.75rem;
+  --border: #e3e7ed;
+  --input: #d7dce4;
+  --ring: #2563eb;
+  --radius: 0.625rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --background: #0b0d12;
+    --foreground: #e7eaf0;
+    --card: #12151c;
+    --card-foreground: #e7eaf0;
+    --popover: #161a22;
+    --popover-foreground: #e7eaf0;
+    --primary: #6b96ff;
+    --primary-foreground: #0b0d12;
+    --secondary: #1b1f29;
+    --secondary-foreground: #e7eaf0;
+    --muted: #1b1f29;
+    --muted-foreground: #9099a8;
+    --accent: #18223a;
+    --accent-foreground: #a9c1ff;
+    --success: #4ade80;
+    --success-foreground: #0b0d12;
+    --warning: #fbbf24;
+    --warning-foreground: #0b0d12;
+    --destructive: #f87171;
+    --destructive-foreground: #0b0d12;
+    --border: #242a36;
+    --input: #2e3542;
+    --ring: #6b96ff;
+  }
 }
 
 @theme inline {
@@ -56,9 +86,8 @@
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 2px);
   --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-lora), Georgia, serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -69,5 +98,11 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 }

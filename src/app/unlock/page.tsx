@@ -55,14 +55,14 @@ export default function UnlockPage() {
 
   return (
     <main className="flex min-h-[100dvh] items-center justify-center bg-background px-4 py-8">
-      <Card className="w-full max-w-md border-border bg-card shadow-xs">
+      <Card className="w-full max-w-md border-border bg-card">
         <CardHeader className="space-y-3">
           <div className="flex size-11 items-center justify-center rounded-full bg-secondary text-accent-foreground">
             <Lock className="size-5" strokeWidth={1.75} aria-hidden="true" />
           </div>
           <div className="space-y-1.5">
             <p className="text-xs font-medium text-muted-foreground">{VI_COPY.app.name}</p>
-            <CardTitle className="font-serif text-2xl font-normal tracking-tight text-foreground">
+            <CardTitle className="text-2xl font-semibold tracking-tight text-foreground">
               {VI_COPY.unlock.title}
             </CardTitle>
             <CardDescription className="text-sm leading-relaxed text-muted-foreground">

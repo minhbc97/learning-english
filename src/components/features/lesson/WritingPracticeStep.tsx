@@ -86,7 +86,7 @@ export function WritingPracticeStep({
 
   return (
     <div className="space-y-4">
-      <Card className="border-border bg-card shadow-xs">
+      <Card className="border-border bg-card">
         <CardHeader className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Badge variant="secondary" className="rounded-full font-normal">
@@ -97,7 +97,7 @@ export function WritingPracticeStep({
               {cefrLevel}
             </Badge>
           </div>
-          <CardTitle className="font-serif text-xl font-normal tracking-tight text-foreground">
+          <CardTitle className="text-xl font-semibold tracking-tight text-foreground">
             Viết 1 câu ứng dụng thực tế
           </CardTitle>
           <CardDescription className="text-sm leading-relaxed text-muted-foreground">
@@ -205,7 +205,7 @@ export function WritingPracticeStep({
         <Card
           aria-live="polite"
           aria-label="AI đang chấm câu viết của bạn"
-          className="border-border bg-card shadow-xs"
+          className="border-border bg-card"
         >
           <CardHeader className="space-y-3">
             <Skeleton className="h-6 w-36 rounded-full" />
@@ -228,7 +228,7 @@ export function WritingPracticeStep({
           </CardContent>
         </Card>
       ) : evaluation ? (
-        <Card className="border-border bg-card shadow-xs">
+        <Card className="border-border bg-card">
           <CardHeader className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <Badge

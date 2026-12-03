@@ -102,6 +102,8 @@ export function FlashcardWorkspace({
           : undefined,
   });
 
+  const hasAnyCards = initialAllCards.length > 0;
+
   const toggleStarMutation = useToggleStarMutation();
   const reviewMutation = useReviewFlashcardMutation();
   const createCardMutation = useCreateFlashcardMutation();
@@ -358,7 +360,7 @@ export function FlashcardWorkspace({
 
         {currentCard ? (
           <div className="space-y-4">
-            <Card className="min-h-72 justify-between border-border bg-card shadow-xs">
+            <Card className="min-h-72 justify-between border-border bg-card">
               <CardHeader className="flex flex-row items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Badge variant="outline" className="rounded-full font-mono text-xs">
@@ -403,7 +405,7 @@ export function FlashcardWorkspace({
                     >
                       {direction === 'en-vi' ? (
                         <div className="space-y-2.5">
-                          <p className="font-serif text-3xl font-normal tracking-tight text-foreground">
+                          <p className="text-3xl font-semibold tracking-tight text-foreground">
                             {currentCard.frontEn}
                           </p>
                           {currentCard.phonetic || currentCard.stressGuide ? (
@@ -422,7 +424,7 @@ export function FlashcardWorkspace({
                           ) : null}
                         </div>
                       ) : (
-                        <p className="font-serif text-2xl font-normal tracking-tight text-foreground">
+                        <p className="text-2xl font-semibold tracking-tight text-foreground">
                           {currentCard.backVi}
                         </p>
                       )}
@@ -446,7 +448,7 @@ export function FlashcardWorkspace({
                       aria-pressed={flipped}
                       className="w-full cursor-pointer touch-manipulation space-y-1.5 rounded-xl px-2 py-2 text-center transition hover:bg-secondary/40 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <p className="font-serif text-2xl font-normal tracking-tight text-foreground">
+                      <p className="text-2xl font-semibold tracking-tight text-foreground">
                         {currentCard.frontEn}
                       </p>
                       <p className="text-base font-medium text-primary">{currentCard.backVi}</p>
@@ -577,19 +579,28 @@ export function FlashcardWorkspace({
             </div>
           </div>
         ) : (
-          <Card className="border-border bg-card shadow-xs">
+          <Card className="border-border bg-card">
             <CardHeader className="items-start space-y-3">
-              <div className="flex size-11 items-center justify-center rounded-full bg-success/15 text-success">
-                <CheckCircle2 className="size-5" strokeWidth={1.75} aria-hidden="true" />
+              <div
+                className={cn(
+                  'flex size-11 items-center justify-center rounded-full',
+                  hasAnyCards ? 'bg-success/15 text-success' : 'bg-accent text-accent-foreground'
+                )}
+              >
+                {hasAnyCards ? (
+                  <CheckCircle2 className="size-5" strokeWidth={1.75} aria-hidden="true" />
+                ) : (
+                  <Layers className="size-5" strokeWidth={1.75} aria-hidden="true" />
+                )}
               </div>
-              <CardTitle className="font-serif text-xl font-normal tracking-tight text-foreground">
-                {VI_COPY.home.allCardsCaughtUp}
+              <CardTitle className="text-xl font-semibold tracking-tight text-foreground">
+                {hasAnyCards ? VI_COPY.home.allCardsCaughtUp : VI_COPY.home.noCardsYet}
               </CardTitle>
               <CardDescription className="text-sm leading-relaxed text-muted-foreground">
-                {VI_COPY.flashcards.emptyDue}
+                {hasAnyCards ? VI_COPY.flashcards.emptyDue : VI_COPY.home.noCardsYetHint}
               </CardDescription>
             </CardHeader>
-            <CardFooter>
+            <CardFooter className={cn(!hasAnyCards && 'hidden')}>
               <Button
                 type="button"
                 variant="secondary"
@@ -612,10 +623,10 @@ export function FlashcardWorkspace({
       </TabsContent>
 
       <TabsContent value="notebook" className="space-y-4">
-        <Card className="border-border bg-card shadow-xs">
+        <Card className="border-border bg-card">
           <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0">
             <div className="min-w-0">
-              <CardTitle className="font-serif text-lg font-normal tracking-tight text-foreground">
+              <CardTitle className="text-lg font-semibold tracking-tight text-foreground">
                 Thêm từ mới vào Sổ từ
               </CardTitle>
               <CardDescription className="text-xs text-muted-foreground">
@@ -809,7 +820,7 @@ export function FlashcardWorkspace({
             className="grid min-w-0 grid-cols-1 gap-3.5 md:grid-cols-2"
           >
             {[0, 1, 2, 3].map((index) => (
-              <Card key={index} className="border-border bg-card py-4 shadow-xs">
+              <Card key={index} className="border-border bg-card py-4">
                 <CardContent className="space-y-3 px-5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1 space-y-2">
@@ -837,7 +848,7 @@ export function FlashcardWorkspace({
             ))}
           </div>
         ) : filteredNotebookCards.length === 0 ? (
-          <Card className="border-border bg-card shadow-xs">
+          <Card className="border-border bg-card">
             <CardContent className="py-8 text-center text-sm text-muted-foreground">
               Chưa có thẻ nào khớp bộ lọc này. Bạn thử đổi bộ lọc hoặc thêm một từ mới nhé.
             </CardContent>
@@ -845,12 +856,12 @@ export function FlashcardWorkspace({
         ) : (
           <div className="grid min-w-0 grid-cols-1 gap-3.5 md:grid-cols-2">
             {filteredNotebookCards.map((card) => (
-              <Card key={card.id} className="min-w-0 border-border bg-card py-4 shadow-xs">
+              <Card key={card.id} className="min-w-0 border-border bg-card py-4">
                 <CardContent className="space-y-2.5 px-5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-baseline gap-2">
-                        <p className="font-serif text-lg font-normal text-foreground">
+                        <p className="text-lg font-semibold text-foreground">
                           {card.frontEn}
                         </p>
                         {card.phonetic ? (

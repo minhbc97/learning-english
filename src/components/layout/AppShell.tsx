@@ -56,17 +56,17 @@ export function AppShell({
 
   return (
     <div className="flex min-h-[100dvh] flex-col overflow-x-clip bg-background text-foreground">
-      <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-md">
+        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
           <Link
             href="/"
             className="flex min-w-0 touch-manipulation items-center gap-2.5 rounded-lg py-1 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <LinkPendingBar />
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-accent-foreground">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
               <BookOpenText className="size-4" strokeWidth={1.75} aria-hidden="true" />
             </span>
-            <span className="truncate font-serif text-base font-medium tracking-tight text-foreground">
+            <span className="truncate text-sm font-semibold tracking-tight text-foreground">
               {VI_COPY.app.name}
             </span>
           </Link>
@@ -85,8 +85,8 @@ export function AppShell({
                     className={cn(
                       'min-h-9 touch-manipulation rounded-md px-3 text-sm font-medium',
                       active
-                        ? 'bg-muted text-foreground hover:bg-muted'
-                        : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
+                        ? 'bg-secondary text-foreground hover:bg-secondary'
+                        : 'text-muted-foreground hover:bg-transparent hover:text-foreground'
                     )}
                   >
                     <Link href={href} aria-current={active ? 'page' : undefined}>
@@ -102,8 +102,8 @@ export function AppShell({
             {showLogout ? (
               <div className="flex items-center gap-1.5 pl-1">
                 {userDisplayName ? (
-                  <span className="hidden items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1 text-xs text-muted-foreground sm:inline-flex">
-                    <User className="size-3.5 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                  <span className="hidden items-center gap-1.5 px-1 text-xs text-muted-foreground sm:inline-flex">
+                    <User className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
                     <span className="max-w-24 truncate font-medium text-foreground">
                       {userDisplayName}
                     </span>
@@ -127,15 +127,15 @@ export function AppShell({
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-24 pt-6 sm:px-6 sm:pb-12 sm:pt-8 lg:px-8">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-28 pt-6 sm:px-6 sm:pb-16 sm:pt-10 lg:px-8">
         {children}
       </main>
 
       <nav
         aria-label="Điều hướng di động"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden"
       >
-        <div className="mx-auto grid max-w-2xl grid-cols-3 gap-1 px-2 py-1.5">
+        <div className="mx-auto grid max-w-2xl grid-cols-3">
           {NAV_ITEMS.map((item) => {
             const { href, label, icon: Icon } = item;
             const active = isRouteActive(pathname, item);
@@ -145,15 +145,15 @@ export function AppShell({
                 asChild
                 variant="ghost"
                 className={cn(
-                  'h-auto min-h-12 touch-manipulation flex-col gap-1 rounded-lg px-2 py-1.5 text-xs font-medium active:scale-[0.98]',
+                  'relative h-auto min-h-14 touch-manipulation flex-col gap-1 rounded-none px-2 py-2 text-[11px] font-medium hover:bg-transparent active:scale-[0.98]',
                   active
-                    ? 'bg-secondary text-primary hover:bg-secondary hover:text-primary'
-                    : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
+                    ? 'text-primary before:absolute before:inset-x-8 before:top-0 before:h-0.5 before:rounded-full before:bg-primary hover:text-primary'
+                    : 'text-muted-foreground hover:text-foreground'
                 )}
               >
                 <Link href={href} aria-current={active ? 'page' : undefined}>
                   <LinkPendingBar />
-                  <Icon className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                  <Icon className="size-5" strokeWidth={1.75} aria-hidden="true" />
                   <span>{label}</span>
                 </Link>
               </Button>

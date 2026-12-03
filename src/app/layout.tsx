@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Be_Vietnam_Pro, JetBrains_Mono, Lora } from 'next/font/google';
+import { Be_Vietnam_Pro, JetBrains_Mono } from 'next/font/google';
 import { QueryProvider } from '@/components/providers/QueryProvider';
 import { Toaster } from '@/components/ui/sonner';
 import { VI_COPY } from '@/copy/vi';
@@ -9,13 +9,6 @@ const beVietnamPro = Be_Vietnam_Pro({
   subsets: ['latin', 'vietnamese'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-be-vietnam-pro',
-  display: 'swap',
-});
-
-const lora = Lora({
-  subsets: ['latin', 'vietnamese'],
-  weight: ['400', '500', '600'],
-  variable: '--font-lora',
   display: 'swap',
 });
 
@@ -51,11 +44,11 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${beVietnamPro.variable} ${lora.variable} ${jetbrainsMono.variable}`}
+      className={`${beVietnamPro.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-[100dvh] bg-background font-sans text-foreground antialiased">
         <QueryProvider>{children}</QueryProvider>
-        <Toaster position="top-center" theme="light" />
+        <Toaster position="top-center" theme="system" />
       </body>
     </html>
   );

@@ -4,7 +4,7 @@ export default function AppLoading() {
   return (
     <div className="flex min-h-[100dvh] flex-col overflow-x-clip bg-background">
       <div className="sticky top-0 z-30 border-b border-border bg-background/95">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5">
             <Skeleton className="size-9 rounded-lg" />
             <Skeleton className="h-5 w-36 rounded-md" />
@@ -17,14 +17,14 @@ export default function AppLoading() {
         </div>
       </div>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 pb-24 pt-6 sm:px-6 sm:pb-12 sm:pt-8 lg:px-8">
+      <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 pb-24 pt-6 sm:px-6 sm:pb-12 sm:pt-8 lg:px-8">
         <div className="space-y-2">
           <Skeleton className="h-8 w-64 rounded-lg" />
           <Skeleton className="h-4 w-96 max-w-full rounded-md" />
         </div>
 
         <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-          <div className="min-w-0 space-y-4 rounded-xl border border-border bg-card p-5 shadow-xs sm:p-6 lg:col-span-7">
+          <div className="min-w-0 space-y-4 rounded-xl border border-border bg-card p-5 sm:p-6 lg:col-span-7">
             <div className="flex items-center justify-between gap-2">
               <Skeleton className="h-5 w-32 rounded-full" />
               <Skeleton className="h-5 w-16 rounded-full" />
@@ -36,13 +36,13 @@ export default function AppLoading() {
           </div>
 
           <div className="min-w-0 space-y-6 lg:col-span-5">
-            <div className="space-y-3 rounded-xl border border-border bg-card p-5 shadow-xs">
+            <div className="space-y-3 rounded-xl border border-border bg-card p-5">
               <Skeleton className="h-5 w-44 rounded-md" />
               <Skeleton className="h-4 w-3/4 rounded-md" />
               <Skeleton className="h-10 w-36 rounded-lg" />
             </div>
 
-            <div className="space-y-3 rounded-xl border border-border bg-card p-5 shadow-xs">
+            <div className="space-y-3 rounded-xl border border-border bg-card p-5">
               <Skeleton className="h-5 w-44 rounded-md" />
               <Skeleton className="h-2.5 w-full rounded-full" />
               <div className="flex items-center justify-between gap-2 pt-1">
