@@ -18,7 +18,7 @@ function StatTile({ label, value, hint }: { label: string; value: string; hint?:
   return (
     <div className="min-w-0 rounded-lg border border-border bg-card px-3 py-3 sm:px-4 sm:py-4">
       <p className="text-xs leading-snug text-muted-foreground">{label}</p>
-      <p className="mt-1 text-xl font-semibold tabular-nums tracking-tight text-foreground sm:text-2xl">
+      <p className="mt-1 text-xl font-medium tabular-nums tracking-tight text-heading sm:text-2xl">
         {value}
         {hint ? (
           <span className="ml-1 text-sm font-normal text-muted-foreground">{hint}</span>
@@ -98,32 +98,32 @@ export default async function HomePage() {
       showLogout={auth.isEnabled()}
       loginPath={auth.getLoginPath()}
     >
-      <div className="space-y-8">
-        <header className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+      <div>
+        <header className="-mx-4 -mt-6 space-y-1 bg-accent px-4 pt-6 pb-16 [clip-path:polygon(0_0,100%_0,100%_calc(100%-22px),0_100%)] sm:-mx-6 sm:-mt-10 sm:px-6 sm:pt-10 lg:-mx-8 lg:px-8">
+          <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">
             {VI_COPY.home.greeting(user.displayName)}
           </h1>
-          <p className="text-sm text-muted-foreground">{VI_COPY.app.tagline}</p>
+          <p className="text-sm text-foreground">{VI_COPY.app.tagline}</p>
         </header>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-          <section className="min-w-0 lg:col-span-3" aria-labelledby="today-lesson">
-            <Card className="h-full gap-0 py-0">
+        <div className="relative -mt-8 grid grid-cols-1 gap-6 lg:grid-cols-5">
+          <section className="flex min-w-0 flex-col gap-3 lg:col-span-3" aria-labelledby="today-lesson">
+            <Card className="h-full gap-0 border-transparent bg-band py-0 text-band-foreground">
               <CardContent className="flex h-full flex-col gap-5 px-5 py-6 sm:px-7 sm:py-7">
                 {recommended ? (
                   <>
                     <div className="space-y-3">
-                      <p className="text-xs font-medium uppercase tracking-wider text-primary">
+                      <p className="text-xs font-medium uppercase tracking-wider text-band-foreground/85">
                         {VI_COPY.home.dailyCardEyebrow}
                       </p>
                       <h2
                         id="today-lesson"
-                        className="text-xl font-semibold leading-snug tracking-tight text-foreground sm:text-2xl"
+                        className="text-2xl font-medium leading-snug tracking-tight text-band-foreground sm:text-3xl"
                       >
                         {recommended.titleVi}
                       </h2>
-                      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                        <span className="font-medium text-foreground">{recommended.unitLabel}</span>
+                      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-band-foreground/85">
+                        <span className="font-medium text-band-foreground">{recommended.unitLabel}</span>
                         <span aria-hidden="true">·</span>
                         <span className="font-mono">{recommended.cefrLevel}</span>
                         <span aria-hidden="true">·</span>
@@ -132,15 +132,15 @@ export default async function HomePage() {
                           {VI_COPY.home.lessonMinutes(recommended.estimatedMinutes)}
                         </span>
                       </p>
-                      <p className="text-sm leading-relaxed text-muted-foreground">
+                      <p className="text-sm leading-relaxed text-band-foreground/85">
                         {recommended.subtitleVi}
                       </p>
                     </div>
 
-                    <ul className="space-y-2 border-t border-border pt-4 text-sm text-secondary-foreground">
+                    <ul className="space-y-2 border-t border-band-foreground/25 pt-4 text-sm text-band-foreground">
                       <li className="flex items-start gap-2.5">
                         <BookOpen
-                          className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                          className="mt-0.5 size-4 shrink-0 text-band-foreground/85"
                           strokeWidth={1.75}
                           aria-hidden="true"
                         />
@@ -148,7 +148,7 @@ export default async function HomePage() {
                       </li>
                       <li className="flex items-start gap-2.5">
                         <Tag
-                          className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                          className="mt-0.5 size-4 shrink-0 text-band-foreground/85"
                           strokeWidth={1.75}
                           aria-hidden="true"
                         />
@@ -159,6 +159,7 @@ export default async function HomePage() {
                     <Button
                       asChild
                       size="lg"
+                      variant="inverse"
                       className="mt-auto min-h-12 w-full touch-manipulation text-base active:scale-[0.99] sm:w-auto sm:self-start sm:px-7"
                     >
                       <Link href={`/lessons/${encodeURIComponent(recommended.id)}`}>
@@ -170,14 +171,28 @@ export default async function HomePage() {
                   </>
                 ) : (
                   <div className="space-y-2">
-                    <h2 id="today-lesson" className="text-xl font-semibold tracking-tight text-foreground">
+                    <h2 id="today-lesson" className="text-xl font-medium tracking-tight text-band-foreground">
                       {VI_COPY.home.noLessonTitle}
                     </h2>
-                    <p className="text-sm text-muted-foreground">{VI_COPY.home.noLessonHint}</p>
+                    <p className="text-sm text-band-foreground/85">{VI_COPY.home.noLessonHint}</p>
                   </div>
                 )}
               </CardContent>
             </Card>
+            {summary.dueCardsCount > 0 ? (
+              <Link
+                href="/flashcards"
+                className="group inline-flex min-h-11 touch-manipulation items-center gap-1.5 self-start text-[15px] font-medium text-primary hover:underline underline-offset-4"
+              >
+                <LinkPendingBar />
+                <span>{VI_COPY.home.dueCardsCta(summary.dueCardsCount)}</span>
+                <ArrowRight
+                  className="size-4 transition-transform group-hover:translate-x-0.5"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+              </Link>
+            ) : null}
           </section>
 
           <div className="min-w-0 space-y-6 lg:col-span-2">
@@ -204,7 +219,7 @@ export default async function HomePage() {
 
             <nav
               aria-label={VI_COPY.home.shortcutsLabel}
-              className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card"
+              className="divide-y divide-border overflow-hidden rounded-xl border border-hairline bg-card"
             >
               <ShortcutRow
                 href="/flashcards"

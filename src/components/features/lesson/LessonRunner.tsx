@@ -202,7 +202,7 @@ export function LessonRunner({
           const isCorrect = selected === question.correctIndex;
 
           return (
-            <Card key={question.id} className="border-border bg-card">
+            <Card key={question.id} className="bg-card">
               <CardHeader className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Badge variant="secondary" className="rounded-full font-normal">
@@ -219,7 +219,7 @@ export function LessonRunner({
               </CardHeader>
 
               <CardContent className="space-y-4">
-                <div className="rounded-xl border border-border bg-secondary/60 p-4">
+                <div className="rounded-lg border border-border bg-secondary/60 p-4">
                   <AudioPlayButton text={question.promptEn} audioUrl={question.audioUrl} />
                 </div>
 
@@ -232,12 +232,12 @@ export function LessonRunner({
                       <Button
                         key={optionIdx}
                         type="button"
-                        variant="outline"
+                        variant="subtle"
                         onClick={() =>
                           setListeningAnswers((prev) => ({ ...prev, [question.id]: optionIdx }))
                         }
                         className={cn(
-                          'h-auto min-h-11 w-full justify-start gap-3 whitespace-normal rounded-xl px-4 py-3 text-left text-sm font-normal',
+                          'h-auto min-h-11 w-full justify-start gap-3 whitespace-normal rounded-lg px-4 py-3 text-left text-sm font-normal',
                           answered &&
                             isRightOption &&
                             'border-success bg-success/10 text-foreground hover:bg-success/10',
@@ -257,7 +257,7 @@ export function LessonRunner({
                 </div>
 
                 {answered ? (
-                  <div className="space-y-2.5 rounded-xl border border-border bg-secondary/50 p-4 text-sm">
+                  <div className="space-y-2.5 rounded-lg border border-border bg-secondary/50 p-4 text-sm">
                     <p
                       className={cn(
                         'font-medium',
@@ -291,7 +291,7 @@ export function LessonRunner({
           const isCorrect = selected === question.correctIndex;
 
           return (
-            <Card key={question.id} className="border-border bg-card">
+            <Card key={question.id} className="bg-card">
               <CardHeader className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Badge variant="secondary" className="rounded-full font-normal">
@@ -303,7 +303,7 @@ export function LessonRunner({
                   </span>
                 </div>
                 {question.passageEn ? (
-                  <div className="rounded-xl border border-border bg-secondary/60 p-4 text-sm leading-relaxed whitespace-pre-line text-foreground">
+                  <div className="rounded-lg border border-border bg-secondary/60 p-4 text-sm leading-relaxed whitespace-pre-line text-foreground">
                     {question.passageEn}
                   </div>
                 ) : null}
@@ -322,12 +322,12 @@ export function LessonRunner({
                       <Button
                         key={optionIdx}
                         type="button"
-                        variant="outline"
+                        variant="subtle"
                         onClick={() =>
                           setReadingAnswers((prev) => ({ ...prev, [question.id]: optionIdx }))
                         }
                         className={cn(
-                          'h-auto min-h-11 w-full justify-start gap-3 whitespace-normal rounded-xl px-4 py-3 text-left text-sm font-normal',
+                          'h-auto min-h-11 w-full justify-start gap-3 whitespace-normal rounded-lg px-4 py-3 text-left text-sm font-normal',
                           answered &&
                             isRightOption &&
                             'border-success bg-success/10 text-foreground hover:bg-success/10',
@@ -347,7 +347,7 @@ export function LessonRunner({
                 </div>
 
                 {answered ? (
-                  <div className="space-y-1.5 rounded-xl border border-border bg-secondary/50 p-4 text-sm">
+                  <div className="space-y-1.5 rounded-lg border border-border bg-secondary/50 p-4 text-sm">
                     <p
                       className={cn(
                         'font-medium',
@@ -372,7 +372,7 @@ export function LessonRunner({
   if (completed) {
     return (
       <div className="space-y-6">
-        <Card className="border-border bg-card">
+        <Card className="bg-card">
           <CardHeader className="items-start space-y-3">
             <div className="flex size-12 items-center justify-center rounded-full bg-success/15 text-success">
               <CheckCircle2 className="size-6" strokeWidth={1.75} aria-hidden="true" />
@@ -394,7 +394,7 @@ export function LessonRunner({
 
           {finalScore !== null ? (
             <CardContent>
-              <div className="flex items-center justify-between rounded-xl border border-border bg-secondary/60 px-4 py-3.5">
+              <div className="flex items-center justify-between rounded-lg border border-border bg-secondary/60 px-4 py-3.5">
                 <span className="text-sm text-muted-foreground">Điểm tổng hợp Mini-Check</span>
                 <span className="text-2xl font-semibold text-foreground">
                   {finalScore}/100
@@ -457,7 +457,7 @@ export function LessonRunner({
         </div>
 
         <div className="space-y-1.5">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="text-2xl font-medium tracking-tight sm:text-3xl">
             {lesson.titleVi}
           </h1>
           <p className="text-sm leading-relaxed text-muted-foreground">{lesson.subtitleVi}</p>
@@ -512,7 +512,7 @@ export function LessonRunner({
           ) : null}
 
           <div className="space-y-1">
-            <h2 className="text-xl font-semibold tracking-tight text-foreground">
+            <h2 className="text-xl font-semibold tracking-tight text-heading">
               Từ vựng trọng tâm hôm nay ({lesson.vocab.length} từ)
             </h2>
             <p className="text-sm text-muted-foreground">
@@ -522,7 +522,7 @@ export function LessonRunner({
 
           <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
             {lesson.vocab.map((item) => (
-              <Card key={item.frontEn} className="min-w-0 border-border bg-card">
+              <Card key={item.frontEn} className="min-w-0 bg-card">
                 <CardHeader className="space-y-2">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1">
@@ -544,12 +544,12 @@ export function LessonRunner({
                 </CardHeader>
 
                 <CardContent className="space-y-3">
-                  <div className="rounded-xl border border-border bg-accent p-3 text-xs leading-relaxed text-accent-foreground">
+                  <div className="rounded-lg border border-border bg-accent p-3 text-xs leading-relaxed text-accent-foreground">
                     <span className="font-medium">Mẹo phát âm: </span>
                     {item.pronunciationTipVi}
                   </div>
 
-                  <div className="space-y-1.5 rounded-xl border border-border bg-secondary/50 p-3.5">
+                  <div className="space-y-1.5 rounded-lg border border-border bg-secondary/50 p-3.5">
                     <p className="text-sm font-medium leading-snug text-foreground">
                       {item.exampleEn}
                     </p>
@@ -565,7 +565,7 @@ export function LessonRunner({
 
       {lesson.kind === 'lesson' && currentStep === 2 ? (
         <section className="space-y-4">
-          <Card className="border-border bg-card">
+          <Card className="bg-card">
             <CardHeader className="space-y-2">
               <Badge variant="secondary" className="rounded-full font-normal">
                 {lesson.grammarFocusEn}
@@ -579,7 +579,7 @@ export function LessonRunner({
             </CardHeader>
 
             <CardContent className="space-y-4">
-              <div className="flex items-start gap-3 rounded-xl border border-border bg-accent p-4 text-sm leading-relaxed text-accent-foreground">
+              <div className="flex items-start gap-3 rounded-lg border border-border bg-accent p-4 text-sm leading-relaxed text-accent-foreground">
                 <AlertTriangle className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <div>
                   <p className="font-medium">Bẫy người Việt hay gặp</p>
@@ -596,7 +596,7 @@ export function LessonRunner({
                     {lesson.grammar.confusedWords.map((pair) => (
                       <div
                         key={pair.pair}
-                        className="min-w-0 rounded-xl border border-border bg-secondary/60 p-3.5 text-sm"
+                        className="min-w-0 rounded-lg border border-border bg-secondary/60 p-3.5 text-sm"
                       >
                         <p className="break-words font-mono text-xs font-medium text-primary">
                           {pair.pair}
@@ -618,7 +618,7 @@ export function LessonRunner({
                   {lesson.grammar.patterns.map((pattern) => (
                     <div
                       key={pattern.templateEn}
-                      className="min-w-0 space-y-2 rounded-xl border border-border bg-background p-4"
+                      className="min-w-0 space-y-2 rounded-lg border border-border bg-background p-4"
                     >
                       <p className="break-words font-mono text-sm font-medium text-primary">
                         {pattern.templateEn}
@@ -646,7 +646,7 @@ export function LessonRunner({
       {lesson.kind === 'lesson' && currentStep === 3 ? (
         <section className="space-y-6">
           <div className="space-y-1">
-            <h2 className="text-xl font-semibold tracking-tight text-foreground">
+            <h2 className="text-xl font-semibold tracking-tight text-heading">
               Luyện nhanh Nghe & Đọc
             </h2>
             <p className="text-sm text-muted-foreground">
@@ -679,7 +679,7 @@ export function LessonRunner({
       {lesson.kind === 'mini_check' && currentStep === 1 ? (
         <section className="space-y-4">
           <div className="space-y-1">
-            <h2 className="text-xl font-semibold tracking-tight text-foreground">
+            <h2 className="text-xl font-semibold tracking-tight text-heading">
               Phần 1 · Nghe hiểu ngắn
             </h2>
             <p className="text-sm text-muted-foreground">
@@ -693,7 +693,7 @@ export function LessonRunner({
       {lesson.kind === 'mini_check' && currentStep === 2 ? (
         <section className="space-y-4">
           <div className="space-y-1">
-            <h2 className="text-xl font-semibold tracking-tight text-foreground">
+            <h2 className="text-xl font-semibold tracking-tight text-heading">
               Phần 2 · Đọc hiểu & Ngữ pháp
             </h2>
             <p className="text-sm text-muted-foreground">

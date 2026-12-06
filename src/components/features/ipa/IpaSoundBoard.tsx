@@ -151,12 +151,12 @@ export function IpaSoundBoard({
             <Button
               key={sound.symbol}
               type="button"
-              variant="outline"
+              variant="subtle"
               onClick={() => void handleSelectSound(sound)}
               aria-pressed={isSelected}
               aria-label={`Âm ${formattedSymbol} — ${sound.labelVi}${firstWord ? `, ví dụ ${firstWord}` : ''}`}
               className={cn(
-                'h-auto min-h-12 min-w-0 flex-col gap-0.5 rounded-xl px-1.5 py-2 text-center shadow-none transition-colors',
+                'h-auto min-h-12 min-w-0 flex-col gap-0.5 rounded-lg px-1.5 py-2 text-center shadow-none transition-colors',
                 isSelected
                   ? 'border-primary bg-secondary text-primary ring-1 ring-primary/30 hover:bg-secondary hover:text-primary'
                   : 'border-border bg-background text-foreground hover:bg-secondary/60 hover:text-foreground'
@@ -178,7 +178,7 @@ export function IpaSoundBoard({
   }
 
   return (
-    <Card className="min-w-0 overflow-hidden border-border bg-card">
+    <Card className="min-w-0 overflow-hidden bg-card">
       <CardHeader className="space-y-3 px-4 sm:px-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
@@ -200,7 +200,7 @@ export function IpaSoundBoard({
           {mode === 'full' && referenceVideoUrl ? (
             <Button
               asChild
-              variant="outline"
+              variant="subtle"
               size="sm"
               className="min-h-11 shrink-0 rounded-lg border-border text-xs sm:text-sm"
             >
@@ -216,12 +216,12 @@ export function IpaSoundBoard({
       <CardContent className="min-w-0 space-y-4 px-4 sm:px-6">
         {mode === 'full' ? (
           <Tabs value={activeGroup} onValueChange={handleGroupChange} className="min-w-0 gap-4">
-            <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-xl bg-muted p-1 group-data-[orientation=horizontal]/tabs:h-auto">
+            <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-full bg-muted p-1 group-data-[orientation=horizontal]/tabs:h-auto">
               {IPA_GROUPS.map((group) => (
                 <TabsTrigger
                   key={group.key}
                   value={group.key}
-                  className="h-auto min-h-11 min-w-0 whitespace-normal rounded-lg px-2 py-2 text-center text-xs leading-tight sm:text-sm"
+                  className="h-auto min-h-11 min-w-0 whitespace-normal rounded-full px-2 py-2 text-center text-xs leading-tight sm:text-sm"
                 >
                   {group.labelVi} ({groupedSounds[group.key].length})
                 </TabsTrigger>
@@ -239,14 +239,14 @@ export function IpaSoundBoard({
         )}
 
         {selected ? (
-          <div className="min-w-0 space-y-4 rounded-xl border border-border bg-background/70 p-4">
+          <div className="min-w-0 space-y-4 rounded-lg border border-border bg-background/70 p-4">
             <div className="flex flex-wrap items-start justify-between gap-2.5">
               <div className="min-w-0 space-y-0.5">
                 <div className="flex flex-wrap items-baseline gap-2.5">
                   <span className="font-mono text-2xl font-medium tracking-tight text-primary">
                     {formatIpaSymbol(selected.symbol)}
                   </span>
-                  <h3 className="text-base font-semibold leading-snug text-foreground">
+                  <h3 className="text-base font-semibold leading-snug text-heading">
                     {selected.labelVi}
                   </h3>
                 </div>
@@ -270,7 +270,7 @@ export function IpaSoundBoard({
             </div>
 
             <div className="grid min-w-0 gap-3 sm:grid-cols-2">
-              <div className="min-w-0 space-y-1.5 rounded-xl border border-border bg-secondary/50 p-3.5 text-sm leading-relaxed">
+              <div className="min-w-0 space-y-1.5 rounded-lg border border-border bg-secondary/50 p-3.5 text-sm leading-relaxed">
                 <p className="flex items-center gap-1.5 text-xs font-medium text-foreground">
                   <Speech
                     className="size-4 shrink-0 text-primary"
@@ -282,7 +282,7 @@ export function IpaSoundBoard({
                 <p className="text-sm leading-relaxed text-foreground">{selected.mouthGuideVi}</p>
               </div>
 
-              <div className="min-w-0 space-y-1.5 rounded-xl border border-border bg-accent p-3.5 text-sm leading-relaxed text-accent-foreground">
+              <div className="min-w-0 space-y-1.5 rounded-lg border border-border bg-accent p-3.5 text-sm leading-relaxed text-accent-foreground">
                 <p className="flex items-center gap-1.5 text-xs font-medium">
                   <Lightbulb className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>Lưu ý cho người Việt</span>
@@ -299,7 +299,7 @@ export function IpaSoundBoard({
                 {selected.examples.map((ex) => (
                   <div
                     key={`${selected.symbol}-${ex.word}`}
-                    className="flex min-w-0 flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border bg-card px-3.5 py-2.5"
+                    className="flex min-w-0 flex-wrap items-center justify-between gap-2.5 rounded-xl border border-hairline bg-card px-3.5 py-2.5"
                   >
                     <div className="min-w-0 space-y-0.5">
                       <div className="flex flex-wrap items-baseline gap-2">

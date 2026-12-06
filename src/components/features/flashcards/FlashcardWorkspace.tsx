@@ -319,11 +319,11 @@ export function FlashcardWorkspace({
 
   return (
     <Tabs defaultValue="review" className="min-w-0 space-y-5">
-      <TabsList className="grid h-auto min-h-11 w-full max-w-md grid-cols-2 rounded-xl bg-muted p-1">
-        <TabsTrigger value="review" className="min-h-9 rounded-lg px-2 py-1.5 text-xs sm:text-sm">
+      <TabsList className="grid h-auto min-h-11 w-full max-w-md grid-cols-2 rounded-full bg-muted p-1">
+        <TabsTrigger value="review" className="min-h-9 rounded-full px-2 py-1.5 text-xs sm:text-sm">
           {VI_COPY.flashcards.tabReview}
         </TabsTrigger>
-        <TabsTrigger value="notebook" className="min-h-9 rounded-lg px-2 py-1.5 text-xs sm:text-sm">
+        <TabsTrigger value="notebook" className="min-h-9 rounded-full px-2 py-1.5 text-xs sm:text-sm">
           {VI_COPY.flashcards.tabNotebook}
         </TabsTrigger>
       </TabsList>
@@ -341,13 +341,13 @@ export function FlashcardWorkspace({
 
           <Button
             type="button"
-            variant="outline"
+            variant="subtle"
             size="sm"
             onClick={() => {
               setDirection((prev) => (prev === 'en-vi' ? 'vi-en' : 'en-vi'));
               setFlipped(false);
             }}
-            className="min-h-9 rounded-lg text-xs"
+            className="min-h-9 text-xs"
           >
             <RefreshCw className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
             <span>
@@ -360,7 +360,7 @@ export function FlashcardWorkspace({
 
         {currentCard ? (
           <div className="space-y-4">
-            <Card className="min-h-72 justify-between border-border bg-card">
+            <Card className="min-h-72 justify-between bg-card">
               <CardHeader className="flex flex-row items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Badge variant="outline" className="rounded-full font-mono text-xs">
@@ -401,7 +401,7 @@ export function FlashcardWorkspace({
                       type="button"
                       onClick={handleFlipCard}
                       aria-pressed={flipped}
-                      className="w-full cursor-pointer touch-manipulation rounded-xl px-2 py-4 text-center transition hover:bg-secondary/40 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="w-full cursor-pointer touch-manipulation rounded-lg px-2 py-4 text-center transition hover:bg-secondary/40 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {direction === 'en-vi' ? (
                         <div className="space-y-2.5">
@@ -446,7 +446,7 @@ export function FlashcardWorkspace({
                       type="button"
                       onClick={handleFlipCard}
                       aria-pressed={flipped}
-                      className="w-full cursor-pointer touch-manipulation space-y-1.5 rounded-xl px-2 py-2 text-center transition hover:bg-secondary/40 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="w-full cursor-pointer touch-manipulation space-y-1.5 rounded-lg px-2 py-2 text-center transition hover:bg-secondary/40 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <p className="text-2xl font-semibold tracking-tight text-foreground">
                         {currentCard.frontEn}
@@ -469,7 +469,7 @@ export function FlashcardWorkspace({
                     </div>
 
                     {currentCard.exampleEn ? (
-                      <div className="space-y-1.5 rounded-xl border border-border bg-secondary/60 p-3.5">
+                      <div className="space-y-1.5 rounded-lg border border-border bg-secondary/60 p-3.5">
                         <p className="text-sm font-medium text-foreground">
                           {currentCard.exampleEn}
                         </p>
@@ -492,14 +492,14 @@ export function FlashcardWorkspace({
                         <div
                           aria-live="polite"
                           aria-label="Đang tạo mẹo nhớ"
-                          className="space-y-2 rounded-xl border border-border bg-accent/50 p-3.5"
+                          className="space-y-2 rounded-lg border border-border bg-accent/50 p-3.5"
                         >
                           <Skeleton className="h-3 w-24" />
                           <Skeleton className="h-3.5 w-full" />
                           <Skeleton className="h-3.5 w-4/5" />
                         </div>
                       ) : currentCard.mnemonicVi ? (
-                        <div className="rounded-xl border border-border bg-accent p-3.5 text-xs leading-relaxed text-accent-foreground">
+                        <div className="rounded-lg border border-border bg-accent p-3.5 text-xs leading-relaxed text-accent-foreground">
                           <span className="font-medium">Mẹo nhớ nhanh: </span>
                           {currentCard.mnemonicVi}
                         </div>
@@ -507,11 +507,11 @@ export function FlashcardWorkspace({
 
                       <Button
                         type="button"
-                        variant="outline"
+                        variant="subtle"
                         size="sm"
                         disabled={mnemonicMutation.isPending}
                         onClick={() => void handleGenerateMnemonic(currentCard)}
-                        className="min-h-9 touch-manipulation rounded-lg text-xs active:scale-[0.98]"
+                        className="min-h-9 touch-manipulation text-xs active:scale-[0.98]"
                       >
                         <Sparkles
                           className={cn('size-3.5', mnemonicMutation.isPending && 'animate-pulse')}
@@ -554,7 +554,7 @@ export function FlashcardWorkspace({
               <div className="grid grid-cols-3 gap-2.5">
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="subtle"
                   onClick={() => handleReview('forgot')}
                   className="min-h-11 touch-manipulation border-destructive/40 text-destructive active:scale-[0.98] hover:bg-destructive/10 hover:text-destructive"
                 >
@@ -579,7 +579,7 @@ export function FlashcardWorkspace({
             </div>
           </div>
         ) : (
-          <Card className="border-border bg-card">
+          <Card className="bg-card">
             <CardHeader className="items-start space-y-3">
               <div
                 className={cn(
@@ -623,7 +623,7 @@ export function FlashcardWorkspace({
       </TabsContent>
 
       <TabsContent value="notebook" className="space-y-4">
-        <Card className="border-border bg-card">
+        <Card className="bg-card">
           <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0">
             <div className="min-w-0">
               <CardTitle className="text-lg font-semibold tracking-tight text-foreground">
@@ -820,7 +820,7 @@ export function FlashcardWorkspace({
             className="grid min-w-0 grid-cols-1 gap-3.5 md:grid-cols-2"
           >
             {[0, 1, 2, 3].map((index) => (
-              <Card key={index} className="border-border bg-card py-4">
+              <Card key={index} className="bg-card py-4">
                 <CardContent className="space-y-3 px-5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1 space-y-2">
@@ -848,7 +848,7 @@ export function FlashcardWorkspace({
             ))}
           </div>
         ) : filteredNotebookCards.length === 0 ? (
-          <Card className="border-border bg-card">
+          <Card className="bg-card">
             <CardContent className="py-8 text-center text-sm text-muted-foreground">
               Chưa có thẻ nào khớp bộ lọc này. Bạn thử đổi bộ lọc hoặc thêm một từ mới nhé.
             </CardContent>
@@ -856,7 +856,7 @@ export function FlashcardWorkspace({
         ) : (
           <div className="grid min-w-0 grid-cols-1 gap-3.5 md:grid-cols-2">
             {filteredNotebookCards.map((card) => (
-              <Card key={card.id} className="min-w-0 border-border bg-card py-4">
+              <Card key={card.id} className="min-w-0 bg-card py-4">
                 <CardContent className="space-y-2.5 px-5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 space-y-1">
