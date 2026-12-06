@@ -72,12 +72,12 @@ export function AudioPlayButton({
       <div className="flex flex-wrap items-center gap-2">
         <Button
           type="button"
-          variant="outline"
+          variant="subtle"
           size={compact ? 'sm' : 'default'}
           onClick={() => void handlePlay('normal')}
           aria-label={`${VI_COPY.lesson.playNormal}: ${text}`}
           className={cn(
-            compact ? 'min-h-9 rounded-lg px-2.5 text-xs' : 'min-h-10 rounded-lg px-3.5 text-sm',
+            compact ? 'min-h-9 px-3 text-xs' : 'min-h-10 px-4 text-sm',
             activeSpeed === 'normal' && 'border-primary bg-secondary text-primary'
           )}
         >
@@ -94,8 +94,8 @@ export function AudioPlayButton({
             aria-label={`${VI_COPY.lesson.playSlow}: ${text}`}
             className={cn(
               compact
-                ? 'min-h-9 rounded-lg px-2.5 text-xs text-muted-foreground'
-                : 'min-h-10 rounded-lg px-3 text-sm text-muted-foreground',
+                ? 'min-h-9 px-3 text-xs text-muted-foreground'
+                : 'min-h-10 px-4 text-sm text-muted-foreground',
               activeSpeed === 'slow' && 'bg-secondary text-primary'
             )}
           >

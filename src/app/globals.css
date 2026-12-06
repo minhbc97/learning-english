@@ -1,67 +1,51 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* Single source of truth synced from ./DESIGN.md ("Focus" — minimal, one accent, light + dark) */
+/* Light theme only: `dark:` utilities never activate (no .dark class is ever set). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Single source of truth synced from ./DESIGN.md ("Pill" — white canvas, one saturated blue, pill buttons, hairline cards; light theme only) */
 :root {
   color-scheme: light;
-  --background: #f7f8fa;
-  --foreground: #111827;
+  --background: #ffffff;
+  --foreground: #292a2e;
+  --heading: #101214;
+  --surface: #f8f8f8;
   --card: #ffffff;
-  --card-foreground: #111827;
+  --card-foreground: #292a2e;
   --popover: #ffffff;
-  --popover-foreground: #111827;
-  --primary: #1d4ed8;
+  --popover-foreground: #292a2e;
+  --primary: #1868db;
   --primary-foreground: #ffffff;
-  --secondary: #eef1f5;
-  --secondary-foreground: #1f2937;
-  --muted: #eef1f5;
-  --muted-foreground: #5b6472;
-  --accent: #eaf0ff;
-  --accent-foreground: #1e40af;
-  --success: #15803d;
+  --band: #1868db;
+  --band-foreground: #ffffff;
+  --secondary: #f0f1f2;
+  --secondary-foreground: #292a2e;
+  --muted: #f0f1f2;
+  --muted-foreground: #505258;
+  --accent: #e9f2fe;
+  --accent-foreground: #0052cc;
+  --success: #5b7f24;
   --success-foreground: #ffffff;
   --warning: #b45309;
   --warning-foreground: #ffffff;
-  --destructive: #dc2626;
+  --destructive: #c9372c;
   --destructive-foreground: #ffffff;
-  --border: #e3e7ed;
-  --input: #d7dce4;
-  --ring: #2563eb;
-  --radius: 0.625rem;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --background: #0b0d12;
-    --foreground: #e7eaf0;
-    --card: #12151c;
-    --card-foreground: #e7eaf0;
-    --popover: #161a22;
-    --popover-foreground: #e7eaf0;
-    --primary: #6b96ff;
-    --primary-foreground: #0b0d12;
-    --secondary: #1b1f29;
-    --secondary-foreground: #e7eaf0;
-    --muted: #1b1f29;
-    --muted-foreground: #9099a8;
-    --accent: #18223a;
-    --accent-foreground: #a9c1ff;
-    --success: #4ade80;
-    --success-foreground: #0b0d12;
-    --warning: #fbbf24;
-    --warning-foreground: #0b0d12;
-    --destructive: #f87171;
-    --destructive-foreground: #0b0d12;
-    --border: #242a36;
-    --input: #2e3542;
-    --ring: #6b96ff;
-  }
+  --border: #dddee1;
+  --hairline: #b7b9be;
+  --input: #dfe1e6;
+  --ring: #1868db;
+  --radius: 0.5rem;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-heading: var(--heading);
+  --color-surface: var(--surface);
+  --color-band: var(--band);
+  --color-band-foreground: var(--band-foreground);
+  --color-hairline: var(--hairline);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
@@ -86,8 +70,8 @@
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 2px);
-  --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
+  --radius-xl: calc(var(--radius) + 12px); /* 20px: bordered cards */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -103,6 +87,7 @@
   h1,
   h2,
   h3 {
+    color: var(--heading);
     text-wrap: balance;
   }
 }

@@ -55,7 +55,7 @@ export default async function RoadmapPage() {
     >
       <div className="space-y-10">
         <section className="space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="text-2xl font-medium tracking-tight sm:text-3xl">
             {VI_COPY.roadmap.title}
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
@@ -64,7 +64,7 @@ export default async function RoadmapPage() {
         </section>
 
         <section>
-          <details className="group rounded-xl border border-border bg-card">
+          <details className="group rounded-xl border border-hairline bg-card">
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-6">
               <div className="flex min-w-0 items-center gap-3">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
@@ -131,7 +131,7 @@ export default async function RoadmapPage() {
                   </div>
                   <h2
                     id={`stage-${stage.id}`}
-                    className="text-xl font-semibold leading-snug tracking-tight text-foreground sm:text-2xl"
+                    className="text-xl font-semibold leading-snug tracking-tight text-heading sm:text-2xl"
                   >
                     {stage.titleVi}
                   </h2>
@@ -148,7 +148,7 @@ export default async function RoadmapPage() {
                   ) : null}
                 </header>
 
-                <ol className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+                <ol className="divide-y divide-border overflow-hidden rounded-xl border border-hairline bg-card">
                   {stage.lessons.map((lesson) => {
                     const progressEntry = progressMap.get(lesson.id);
                     const status = progressEntry?.status ?? 'not_started';
@@ -201,7 +201,7 @@ export default async function RoadmapPage() {
                             />
                           ) : (
                             <Circle
-                              className="size-5 shrink-0 text-border"
+                              className="size-5 shrink-0 text-hairline"
                               strokeWidth={1.75}
                               aria-hidden="true"
                             />
@@ -240,7 +240,7 @@ export default async function RoadmapPage() {
         <Separator />
 
         <section>
-          <details className="group rounded-xl border border-border bg-card">
+          <details className="group rounded-xl border border-hairline bg-card">
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-6 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <div className="flex items-center gap-3">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-accent-foreground">
@@ -270,7 +270,7 @@ export default async function RoadmapPage() {
                 return (
                   <div key={stage.id} className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="text-base font-semibold text-foreground">
+                      <h3 className="text-base font-semibold text-heading">
                         {stage.titleVi}
                       </h3>
                       <Badge variant="secondary" className="rounded-full font-mono text-xs">

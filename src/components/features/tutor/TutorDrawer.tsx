@@ -132,7 +132,7 @@ export function TutorDrawer({
 
         <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
           {messages.length === 0 ? (
-            <div className="rounded-xl border border-border bg-secondary/60 p-4 text-sm leading-relaxed text-muted-foreground">
+            <div className="rounded-lg border border-border bg-secondary/60 p-4 text-sm leading-relaxed text-muted-foreground">
               Bạn đang ở phần <strong className="font-medium text-foreground">{stepLabel}</strong>.
               Chỗ nào chưa rõ cách dùng, phát âm hay nghĩa câu, cứ bấm gợi ý bên dưới hoặc nhắn
               tiếng Việt hỏi mình nhé.
@@ -162,7 +162,7 @@ export function TutorDrawer({
 
           {sending ? (
             <div className="flex justify-start" aria-live="polite" aria-label="Gia sư đang trả lời">
-              <div className="w-4/5 max-w-[88%] space-y-2 rounded-xl border border-border bg-card px-3.5 py-3">
+              <div className="w-4/5 max-w-[88%] space-y-2 rounded-xl border border-hairline bg-card px-3.5 py-3">
                 <Skeleton className="h-3 w-28" />
                 <Skeleton className="h-3.5 w-full" />
                 <Skeleton className="h-3.5 w-3/4" />
@@ -179,7 +179,7 @@ export function TutorDrawer({
               <Button
                 key={prompt}
                 type="button"
-                variant="outline"
+                variant="subtle"
                 size="sm"
                 disabled={sending}
                 onClick={() => void sendQuestion(prompt)}

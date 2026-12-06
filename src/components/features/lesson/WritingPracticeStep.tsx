@@ -86,7 +86,7 @@ export function WritingPracticeStep({
 
   return (
     <div className="space-y-4">
-      <Card className="border-border bg-card">
+      <Card className="bg-card">
         <CardHeader className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Badge variant="secondary" className="rounded-full font-normal">
@@ -106,7 +106,7 @@ export function WritingPracticeStep({
         </CardHeader>
 
         <CardContent className="space-y-5">
-          <div className="rounded-xl border border-border bg-secondary/60 p-4">
+          <div className="rounded-lg border border-border bg-secondary/60 p-4">
             <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
               Tình huống
             </p>
@@ -190,7 +190,7 @@ export function WritingPracticeStep({
           </form>
 
           {showSample ? (
-            <div className="space-y-2.5 rounded-xl border border-border bg-secondary/50 p-4">
+            <div className="space-y-2.5 rounded-lg border border-border bg-secondary/50 p-4">
               <p className="text-xs font-medium text-muted-foreground">Câu mẫu gợi ý</p>
               <p className="text-base font-medium leading-snug text-foreground">
                 {prompt.sampleAnswerEn}
@@ -205,7 +205,7 @@ export function WritingPracticeStep({
         <Card
           aria-live="polite"
           aria-label="AI đang chấm câu viết của bạn"
-          className="border-border bg-card"
+          className="bg-card"
         >
           <CardHeader className="space-y-3">
             <Skeleton className="h-6 w-36 rounded-full" />
@@ -215,7 +215,7 @@ export function WritingPracticeStep({
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="space-y-2.5 rounded-xl border border-border bg-secondary/60 p-4">
+            <div className="space-y-2.5 rounded-lg border border-border bg-secondary/60 p-4">
               <Skeleton className="h-3 w-32" />
               <Skeleton className="h-5 w-11/12" />
               <Skeleton className="h-8 w-28 rounded-lg" />
@@ -228,7 +228,7 @@ export function WritingPracticeStep({
           </CardContent>
         </Card>
       ) : evaluation ? (
-        <Card className="border-border bg-card">
+        <Card className="bg-card">
           <CardHeader className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <Badge
@@ -259,7 +259,7 @@ export function WritingPracticeStep({
           </CardHeader>
 
           <CardContent className="space-y-4">
-            <div className="space-y-2.5 rounded-xl border border-border bg-secondary/60 p-4">
+            <div className="space-y-2.5 rounded-lg border border-border bg-secondary/60 p-4">
               <p className="text-xs font-medium text-muted-foreground">Câu gợi ý tự nhiên</p>
               <p className="text-base font-semibold leading-snug text-foreground">
                 {evaluation.correctedSentence}

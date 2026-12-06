@@ -83,9 +83,9 @@ export function AppShell({
                     variant="ghost"
                     size="sm"
                     className={cn(
-                      'min-h-9 touch-manipulation rounded-md px-3 text-sm font-medium',
+                      'min-h-9 touch-manipulation px-3 text-sm font-medium',
                       active
-                        ? 'bg-secondary text-foreground hover:bg-secondary'
+                        ? 'bg-accent text-accent-foreground hover:bg-accent'
                         : 'text-muted-foreground hover:bg-transparent hover:text-foreground'
                     )}
                   >
@@ -116,7 +116,7 @@ export function AppShell({
                   disabled={loggingOut}
                   onClick={() => void handleLogout()}
                   aria-label={VI_COPY.login.logout}
-                  className="min-h-9 touch-manipulation rounded-md px-2.5 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  className="min-h-9 touch-manipulation px-3 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground"
                 >
                   <LogOut className="size-4" strokeWidth={1.75} aria-hidden="true" />
                   <span className="hidden md:inline">{VI_COPY.login.logout}</span>

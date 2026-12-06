@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from 'next';
-import { Be_Vietnam_Pro, JetBrains_Mono } from 'next/font/google';
+import { Inter, JetBrains_Mono } from 'next/font/google';
 import { QueryProvider } from '@/components/providers/QueryProvider';
 import { Toaster } from '@/components/ui/sonner';
 import { VI_COPY } from '@/copy/vi';
 import './globals.css';
 
-const beVietnamPro = Be_Vietnam_Pro({
+const inter = Inter({
   subsets: ['latin', 'vietnamese'],
   weight: ['400', '500', '600', '700'],
-  variable: '--font-be-vietnam-pro',
+  variable: '--font-inter',
   display: 'swap',
 });
 
@@ -44,11 +44,11 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${beVietnamPro.variable} ${jetbrainsMono.variable}`}
+      className={`${inter.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-[100dvh] bg-background font-sans text-foreground antialiased">
         <QueryProvider>{children}</QueryProvider>
-        <Toaster position="top-center" theme="system" />
+        <Toaster position="top-center" theme="light" />
       </body>
     </html>
   );

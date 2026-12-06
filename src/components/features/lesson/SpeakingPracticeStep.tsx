@@ -330,7 +330,7 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
 
   return (
     <div className="space-y-4">
-      <Card className="border-border bg-card">
+      <Card className="bg-card">
         <CardHeader className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="secondary" className="rounded-full font-normal">
@@ -350,7 +350,7 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
         </CardHeader>
 
         <CardContent className="space-y-5">
-          <div className="space-y-3 rounded-xl border border-border bg-secondary/60 p-4">
+          <div className="space-y-3 rounded-lg border border-border bg-secondary/60 p-4">
             <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
               {prompt.taskType === 'read_aloud' ? 'Câu mẫu cần đọc' : 'Câu hỏi gợi ý'}
             </p>
@@ -360,7 +360,7 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
             <AudioPlayButton text={prompt.targetText} audioUrl={prompt.audioUrl} />
           </div>
 
-          <div className="rounded-xl border border-border bg-accent p-3.5 text-sm leading-relaxed text-accent-foreground">
+          <div className="rounded-lg border border-border bg-accent p-3.5 text-sm leading-relaxed text-accent-foreground">
             <span className="font-medium">Mẹo phát âm cần chú ý: </span>
             {prompt.pronunciationFocusVi}
           </div>
@@ -383,7 +383,7 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
               </Button>
 
               {showSample ? (
-                <div className="space-y-2 rounded-xl border border-border bg-secondary/50 p-3.5">
+                <div className="space-y-2 rounded-lg border border-border bg-secondary/50 p-3.5">
                   <p className="text-sm font-medium text-foreground">{prompt.sampleResponseEn}</p>
                   <AudioPlayButton text={prompt.sampleResponseEn} compact />
                 </div>
@@ -392,46 +392,51 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
           ) : null}
 
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-col items-center gap-3 py-2">
               {!recording ? (
                 <Button
                   type="button"
+                  size="icon"
                   disabled={evaluating || !micSupported}
                   onClick={() => void handleStartRecording()}
-                  className="min-h-12 w-full touch-manipulation active:scale-[0.99] sm:w-auto sm:px-6"
+                  aria-label={VI_COPY.lesson.speakingStart}
+                  className="size-22 touch-manipulation rounded-full ring-8 ring-primary/15 active:scale-[0.97]"
                 >
                   <Mic
-                    className={cn('size-4', evaluating && 'animate-pulse')}
+                    className={cn('size-7', evaluating && 'animate-pulse')}
                     strokeWidth={1.75}
                     aria-hidden="true"
                   />
-                  <span className={cn(evaluating && 'animate-pulse')}>
-                    {evaluating ? 'AI đang nghe và góp ý...' : VI_COPY.lesson.speakingStart}
-                  </span>
                 </Button>
               ) : (
                 <Button
                   type="button"
+                  size="icon"
                   variant="destructive"
                   onClick={handleStopRecording}
-                  className="min-h-12 w-full touch-manipulation active:scale-[0.99] sm:w-auto sm:px-6"
+                  aria-label={VI_COPY.lesson.speakingStop}
+                  className="size-22 touch-manipulation rounded-full ring-8 ring-destructive/15 active:scale-[0.97]"
                 >
-                  <Square className="size-4" strokeWidth={1.75} aria-hidden="true" />
-                  <span>{VI_COPY.lesson.speakingStop}</span>
+                  <Square className="size-7" strokeWidth={1.75} aria-hidden="true" />
                 </Button>
               )}
 
               {recording ? (
-                <Badge
-                  variant="secondary"
-                  className="min-h-9 rounded-full px-3 font-mono text-xs text-destructive"
-                >
-                  Đang thu · {formatSeconds(elapsedSeconds)} / {formatSeconds(MAX_RECORDING_SECONDS)}
-                </Badge>
+                <p className="flex flex-col items-center gap-1 text-center">
+                  <span className="text-sm font-medium text-foreground">{VI_COPY.lesson.speakingStop}</span>
+                  <span className="font-mono text-xs text-destructive">
+                    Đang thu · {formatSeconds(elapsedSeconds)} / {formatSeconds(MAX_RECORDING_SECONDS)}
+                  </span>
+                </p>
               ) : (
-                <span className="text-xs text-muted-foreground">
-                  Tự dừng gọn ở {MAX_RECORDING_SECONDS} giây
-                </span>
+                <p className="flex flex-col items-center gap-1 text-center">
+                  <span className={cn('text-sm font-medium text-foreground', evaluating && 'animate-pulse')}>
+                    {evaluating ? 'AI đang nghe và góp ý...' : VI_COPY.lesson.speakingStart}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    Tự dừng gọn ở {MAX_RECORDING_SECONDS} giây
+                  </span>
+                </p>
               )}
             </div>
 
@@ -453,7 +458,7 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
           <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
-              variant="outline"
+              variant="subtle"
               size="sm"
               onClick={() => setShowFallbackInput((prev) => !prev)}
               className="min-h-10 text-xs"
@@ -477,7 +482,7 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
           {showFallbackInput ? (
             <form
               onSubmit={handleFallbackSubmit}
-              className="space-y-3 rounded-xl border border-border bg-secondary/40 p-4"
+              className="space-y-3 rounded-lg border border-border bg-secondary/40 p-4"
             >
               <p className="text-xs leading-relaxed text-muted-foreground">
                 Gõ lại câu bạn muốn nói bằng tiếng Anh để AI vẫn chấm ý và sửa giúp bạn nhé:
@@ -509,7 +514,7 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
           ) : null}
 
           {skipped ? (
-            <div className="flex items-center gap-2 rounded-xl border border-border bg-secondary/50 px-3.5 py-2.5 text-sm text-muted-foreground">
+            <div className="flex items-center gap-2 rounded-lg border border-border bg-secondary/50 px-3.5 py-2.5 text-sm text-muted-foreground">
               <CheckCircle2 className="size-4 shrink-0 text-success" strokeWidth={1.75} />
               <span>Bạn đã chọn bỏ qua bước nói hôm nay — bấm hoàn thành bài ở dưới nhé.</span>
             </div>
@@ -521,7 +526,7 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
         <Card
           aria-live="polite"
           aria-label="AI đang nghe và góp ý phát âm"
-          className="border-border bg-card"
+          className="bg-card"
         >
           <CardHeader className="space-y-3">
             <Skeleton className="h-6 w-40 rounded-full" />
@@ -531,7 +536,7 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="space-y-2 rounded-xl border border-border bg-secondary/60 p-3.5">
+            <div className="space-y-2 rounded-lg border border-border bg-secondary/60 p-3.5">
               <Skeleton className="h-3 w-32" />
               <Skeleton className="h-4 w-11/12" />
             </div>
@@ -543,7 +548,7 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
           </CardContent>
         </Card>
       ) : speakingFeedback ? (
-        <Card className="border-border bg-card">
+        <Card className="bg-card">
           <CardHeader className="space-y-2">
             <Badge
               variant="secondary"
@@ -557,7 +562,7 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
 
           <CardContent className="space-y-4">
             {speakingFeedback.transcript ? (
-              <div className="rounded-xl border border-border bg-secondary/60 p-3.5">
+              <div className="rounded-lg border border-border bg-secondary/60 p-3.5">
                 <p className="text-xs font-medium text-muted-foreground">AI nghe được từ bạn</p>
                 <p className="mt-1 font-mono text-sm text-foreground">
                   {speakingFeedback.transcript}
@@ -586,7 +591,7 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
         <Card
           aria-live="polite"
           aria-label="AI đang chấm câu thay thế"
-          className="border-border bg-card"
+          className="bg-card"
         >
           <CardHeader className="space-y-3">
             <Skeleton className="h-6 w-36 rounded-full" />
@@ -594,14 +599,14 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
             <Skeleton className="h-4 w-3/4" />
           </CardHeader>
           <CardContent className="space-y-3">
-            <div className="space-y-2 rounded-xl border border-border bg-secondary/60 p-3.5">
+            <div className="space-y-2 rounded-lg border border-border bg-secondary/60 p-3.5">
               <Skeleton className="h-3 w-28" />
               <Skeleton className="h-4 w-11/12" />
             </div>
           </CardContent>
         </Card>
       ) : fallbackFeedback ? (
-        <Card className="border-border bg-card">
+        <Card className="bg-card">
           <CardHeader className="space-y-2">
             <Badge variant="secondary" className="rounded-full bg-success/15 text-success">
               <CheckCircle2 className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -611,7 +616,7 @@ export function SpeakingPracticeStep({ prompt, onEvaluated }: SpeakingPracticeSt
           </CardHeader>
 
           <CardContent className="space-y-3">
-            <div className="space-y-2 rounded-xl border border-border bg-secondary/60 p-3.5">
+            <div className="space-y-2 rounded-lg border border-border bg-secondary/60 p-3.5">
               <p className="text-xs font-medium text-muted-foreground">Câu gợi ý tự nhiên</p>
               <p className="text-sm font-medium text-foreground">
                 {fallbackFeedback.correctedSentence}
