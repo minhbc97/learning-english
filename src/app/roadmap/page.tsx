@@ -10,6 +10,7 @@ import {
   CircleDot,
   Clock,
   GraduationCap,
+  Lock,
   Volume2,
 } from 'lucide-react';
 import { IpaSoundBoard } from '@/components/features/ipa/IpaSoundBoard';
@@ -48,7 +49,6 @@ export default async function RoadmapPage() {
 
   return (
     <AppShell
-      wide
       userDisplayName={user.displayName}
       showLogout={auth.isEnabled()}
       loginPath={auth.getLoginPath()}
@@ -98,7 +98,7 @@ export default async function RoadmapPage() {
           </details>
         </section>
 
-        <div className="space-y-12">
+        <div className="space-y-6">
           {stages.map((stage) => {
             const isReady = stage.status === 'ready';
             const completedInStage = isReady
@@ -112,8 +112,19 @@ export default async function RoadmapPage() {
                 : 0;
 
             return (
-              <section key={stage.id} className="space-y-4" aria-labelledby={`stage-${stage.id}`}>
-                <header className="space-y-3">
+              <section
+                key={stage.id}
+                className="overflow-hidden rounded-xl border border-hairline bg-card"
+                aria-labelledby={`stage-${stage.id}`}
+              >
+                <details className="group/stage" open={isReady}>
+                <summary
+                  className={cn(
+                    'flex list-none flex-col gap-3 px-4 py-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-6',
+                    isReady ? 'pointer-events-none' : 'cursor-pointer hover:bg-secondary/60'
+                  )}
+                  tabIndex={isReady ? -1 : undefined}
+                >
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                     <span className="font-medium text-foreground">{stage.cefrRange}</span>
                     <span aria-hidden="true">·</span>
@@ -123,32 +134,46 @@ export default async function RoadmapPage() {
                       <GraduationCap className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       <span className="min-w-0">{stage.referenceBook}</span>
                     </span>
+                  </div>
+                  <div className="flex items-start gap-3">
                     {!isReady ? (
-                      <Badge variant="secondary" className="ml-1 font-normal">
-                        {VI_COPY.roadmap.statusComingSoon}
-                      </Badge>
+                      <Lock
+                        className="mt-1 size-4 shrink-0 text-muted-foreground"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                    ) : null}
+                    <h2
+                      id={`stage-${stage.id}`}
+                      className="min-w-0 flex-1 text-xl font-medium leading-snug tracking-tight text-heading sm:text-2xl"
+                    >
+                      {stage.titleVi}
+                    </h2>
+                    {!isReady ? (
+                      <span className="flex shrink-0 items-center gap-2 pt-1 text-xs text-muted-foreground">
+                        <span className="hidden sm:inline">{VI_COPY.roadmap.statusComingSoon}</span>
+                        <ChevronDown
+                          className="size-4 transition-transform group-open/stage:rotate-180"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                      </span>
                     ) : null}
                   </div>
-                  <h2
-                    id={`stage-${stage.id}`}
-                    className="text-xl font-semibold leading-snug tracking-tight text-heading sm:text-2xl"
-                  >
-                    {stage.titleVi}
-                  </h2>
                   <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
                     {stage.descriptionVi}
                   </p>
                   {isReady ? (
-                    <div className="flex max-w-md items-center gap-3 pt-1">
+                    <div className="flex items-center gap-3 pt-1">
                       <Progress value={stagePercent} aria-label={stage.titleVi} className="h-1.5" />
-                      <span className="shrink-0 text-xs font-medium text-muted-foreground">
-                        {completedInStage}/{stage.lessons.length}
+                      <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                        {completedInStage}/{stage.lessons.length} bài
                       </span>
                     </div>
                   ) : null}
-                </header>
+                </summary>
 
-                <ol className="divide-y divide-border overflow-hidden rounded-xl border border-hairline bg-card">
+                <ol className="divide-y divide-border border-t border-border">
                   {stage.lessons.map((lesson) => {
                     const progressEntry = progressMap.get(lesson.id);
                     const status = progressEntry?.status ?? 'not_started';
@@ -232,6 +257,7 @@ export default async function RoadmapPage() {
                     );
                   })}
                 </ol>
+                </details>
               </section>
             );
           })}
