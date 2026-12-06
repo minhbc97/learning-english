@@ -59,6 +59,7 @@ export function AppShell({
     <div className="flex min-h-[100dvh] flex-col overflow-x-clip bg-background text-foreground">
       <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-md">
         <div className={cn('mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-2 px-4 sm:px-6 lg:h-16 lg:px-8', wide ? 'lg:max-w-7xl' : 'lg:max-w-6xl')}>
+          <div className="flex min-w-0 items-center gap-4 lg:gap-6">
           <Link
             href="/"
             className="flex min-w-0 touch-manipulation items-center gap-2.5 rounded-lg py-1 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -72,7 +73,6 @@ export function AppShell({
             </span>
           </Link>
 
-          <div className="flex shrink-0 items-center gap-1.5">
             <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 sm:flex">
               {NAV_ITEMS.map((item) => {
                 const { href, label, icon: Icon } = item;
@@ -99,6 +99,10 @@ export function AppShell({
                 );
               })}
             </nav>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+
 
             {showLogout ? (
               <div className="flex items-center gap-1.5 pl-1">
@@ -109,6 +113,9 @@ export function AppShell({
                       {userDisplayName}
                     </span>
                   </span>
+                ) : null}
+                {userDisplayName ? (
+                  <span aria-hidden="true" className="hidden h-5 w-px bg-border sm:block" />
                 ) : null}
                 <Button
                   type="button"

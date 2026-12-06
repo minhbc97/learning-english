@@ -99,7 +99,7 @@ export default async function HomePage() {
       loginPath={auth.getLoginPath()}
     >
       <div>
-        <header className="-mx-4 -mt-6 space-y-1 bg-accent px-4 pt-6 pb-16 [clip-path:polygon(0_0,100%_0,100%_calc(100%-22px),0_100%)] sm:-mx-6 sm:-mt-10 sm:px-6 sm:pt-10 lg:-mx-8 lg:px-8 lg:pt-12 lg:pb-28 lg:[clip-path:polygon(0_0,100%_0,100%_calc(100%-40px),0_100%)]">
+        <header className="relative isolate -mt-6 space-y-1 pt-6 pb-16 before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-accent before:[clip-path:polygon(0_0,100%_0,100%_calc(100%-22px),0_100%)] sm:-mt-10 sm:pt-10 lg:pt-12 lg:pb-28 lg:before:[clip-path:polygon(0_0,100%_0,100%_calc(100%-40px),0_100%)]">
           <h1 className="text-3xl font-medium tracking-tight sm:text-4xl lg:text-[44px] lg:leading-tight">
             {VI_COPY.home.greeting(user.displayName)}
           </h1>
