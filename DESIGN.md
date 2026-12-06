@@ -45,8 +45,8 @@ radius:
   pill: 9999px       # rounded-full — every button, tabs, segmented controls
 
 layout:
-  container: "max-w-5xl, px-4 sm:px-6 lg:px-8"
-  header: "h-14, sticky, translucent white + bottom hairline"
+  container: "max-w-5xl → lg:max-w-6xl (1152px), px-4 sm:px-6 lg:px-8"
+  header: "h-14 (lg:h-16), sticky, translucent white + bottom hairline"
   mobile-nav: "fixed bottom bar, 3 items, active = primary text + 2px top indicator"
   touch-target: ">= 44px (min-h-11)"
 ---
@@ -87,6 +87,17 @@ layout:
 | Tip / callout | `rounded-lg bg-accent text-accent-foreground` |
 | Mic button | perfect circle: `size-22 rounded-full` + `ring-8 ring-primary/15` |
 | Progress | `<Progress className="h-1.5">` (track `bg-primary/15`, fill `bg-primary`) |
+
+## Desktop (lg ≥ 1024px)
+
+- **Home:** wash band grows (`lg:pb-28`, 40px diagonal); content is a 12-column
+  grid — blue "today" block + arrow link `col-span-7`, stats / progress /
+  shortcuts `col-span-5`, pulled up into the band (`lg:-mt-16`).
+- **Lesson:** two columns `grid-cols-[256px_minmax(0,1fr)]`. The left rail is
+  sticky (`top-24`): back link, unit · level, title (h1), progress and a
+  vertical list of step pills (current = `bg-accent` + blue number dot, done =
+  success check). The mobile header and horizontal step chips are `lg:hidden`.
+- Tutor stays a floating pill bottom-right; sheets open from the right.
 
 ## Do / Don't
 
