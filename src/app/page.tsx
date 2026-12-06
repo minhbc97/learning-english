@@ -99,15 +99,15 @@ export default async function HomePage() {
       loginPath={auth.getLoginPath()}
     >
       <div>
-        <header className="-mx-4 -mt-6 space-y-1 bg-accent px-4 pt-6 pb-16 [clip-path:polygon(0_0,100%_0,100%_calc(100%-22px),0_100%)] sm:-mx-6 sm:-mt-10 sm:px-6 sm:pt-10 lg:-mx-8 lg:px-8">
-          <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">
+        <header className="-mx-4 -mt-6 space-y-1 bg-accent px-4 pt-6 pb-16 [clip-path:polygon(0_0,100%_0,100%_calc(100%-22px),0_100%)] sm:-mx-6 sm:-mt-10 sm:px-6 sm:pt-10 lg:-mx-8 lg:px-8 lg:pt-12 lg:pb-28 lg:[clip-path:polygon(0_0,100%_0,100%_calc(100%-40px),0_100%)]">
+          <h1 className="text-3xl font-medium tracking-tight sm:text-4xl lg:text-[44px] lg:leading-tight">
             {VI_COPY.home.greeting(user.displayName)}
           </h1>
-          <p className="text-sm text-foreground">{VI_COPY.app.tagline}</p>
+          <p className="text-sm text-foreground lg:text-base">{VI_COPY.app.tagline}</p>
         </header>
 
-        <div className="relative -mt-8 grid grid-cols-1 gap-6 lg:grid-cols-5">
-          <section className="flex min-w-0 flex-col gap-3 lg:col-span-3" aria-labelledby="today-lesson">
+        <div className="relative -mt-8 grid grid-cols-1 gap-6 lg:-mt-16 lg:grid-cols-12 lg:gap-8">
+          <section className="flex min-w-0 flex-col gap-3 lg:col-span-7" aria-labelledby="today-lesson">
             <Card className="h-full gap-0 border-transparent bg-band py-0 text-band-foreground">
               <CardContent className="flex h-full flex-col gap-5 px-5 py-6 sm:px-7 sm:py-7">
                 {recommended ? (
@@ -118,7 +118,7 @@ export default async function HomePage() {
                       </p>
                       <h2
                         id="today-lesson"
-                        className="text-2xl font-medium leading-snug tracking-tight text-band-foreground sm:text-3xl"
+                        className="text-2xl font-medium leading-snug tracking-tight text-band-foreground sm:text-3xl lg:text-[32px]"
                       >
                         {recommended.titleVi}
                       </h2>
@@ -195,7 +195,7 @@ export default async function HomePage() {
             ) : null}
           </section>
 
-          <div className="min-w-0 space-y-6 lg:col-span-2">
+          <div className="min-w-0 space-y-6 lg:col-span-5">
             <section className="grid grid-cols-3 gap-2 sm:gap-3" aria-label="Thống kê">
               <StatTile label={VI_COPY.home.statDueCards} value={String(summary.dueCardsCount)} />
               <StatTile

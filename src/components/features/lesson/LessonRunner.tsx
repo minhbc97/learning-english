@@ -431,8 +431,73 @@ export function LessonRunner({
   }
 
   return (
-    <div className="min-w-0 space-y-6 pb-24 sm:pb-12">
-      <div className="space-y-4">
+    <div className="min-w-0 pb-24 sm:pb-12 lg:grid lg:grid-cols-[256px_minmax(0,1fr)] lg:items-start lg:gap-12">
+      <aside className="hidden lg:sticky lg:top-24 lg:flex lg:flex-col lg:gap-5" aria-label="Các bước bài học">
+        <Button
+          asChild
+          variant="ghost"
+          size="sm"
+          className="-ml-3 self-start text-muted-foreground"
+        >
+          <Link href="/roadmap">
+            <LinkPendingBar />
+            <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
+            <span>{VI_COPY.nav.roadmap}</span>
+          </Link>
+        </Button>
+        <div className="space-y-1.5">
+          <p className="text-xs text-muted-foreground">
+            {lesson.unitLabel} · <span className="font-mono">{lesson.cefrLevel}</span>
+          </p>
+          <h1 className="text-xl font-medium leading-snug tracking-tight">{lesson.titleVi}</h1>
+        </div>
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <span>
+              Bước {currentStep}/{totalSteps}
+            </span>
+            <span>{progressPercent}%</span>
+          </div>
+          <Progress value={progressPercent} aria-label="Tiến độ bài học" className="h-1.5" />
+        </div>
+        <ol className="flex flex-col gap-0.5">
+          {stepLabels.map((label, index) => {
+            const stepNumber = index + 1;
+            const isCurrent = stepNumber === currentStep;
+            const isPast = stepNumber < currentStep;
+            return (
+              <li key={label}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => handleStepChange(stepNumber)}
+                  aria-current={isCurrent ? 'step' : undefined}
+                  className={cn(
+                    'h-11 w-full justify-start gap-2.5 px-3.5 text-sm font-normal',
+                    isCurrent && 'bg-accent font-semibold text-accent-foreground hover:bg-accent hover:text-accent-foreground',
+                    !isCurrent && 'text-muted-foreground hover:bg-secondary hover:text-foreground'
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'flex size-5.5 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
+                      isCurrent && 'bg-primary text-primary-foreground',
+                      !isCurrent && isPast && 'bg-success/15 text-success',
+                      !isCurrent && !isPast && 'bg-secondary text-muted-foreground'
+                    )}
+                  >
+                    {isPast ? <CheckCircle2 className="size-3.5" strokeWidth={1.75} aria-hidden="true" /> : stepNumber}
+                  </span>
+                  {label}
+                </Button>
+              </li>
+            );
+          })}
+        </ol>
+      </aside>
+
+      <div className="min-w-0 space-y-6">
+      <div className="space-y-4 lg:hidden">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Button
             asChild
@@ -767,6 +832,8 @@ export function LessonRunner({
             </Button>
           )}
         </div>
+      </div>
+
       </div>
 
       <TutorDrawer

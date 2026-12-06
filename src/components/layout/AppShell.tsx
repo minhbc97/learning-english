@@ -37,6 +37,7 @@ function isRouteActive(pathname: string, item: (typeof NAV_ITEMS)[number]): bool
 
 export function AppShell({
   children,
+  wide = false,
   userDisplayName,
   showLogout = false,
   loginPath = '/login',
@@ -57,7 +58,7 @@ export function AppShell({
   return (
     <div className="flex min-h-[100dvh] flex-col overflow-x-clip bg-background text-foreground">
       <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-md">
-        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
+        <div className={cn('mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-2 px-4 sm:px-6 lg:h-16 lg:px-8', wide ? 'lg:max-w-7xl' : 'lg:max-w-6xl')}>
           <Link
             href="/"
             className="flex min-w-0 touch-manipulation items-center gap-2.5 rounded-lg py-1 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -127,7 +128,7 @@ export function AppShell({
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-28 pt-6 sm:px-6 sm:pb-16 sm:pt-10 lg:px-8">
+      <main className={cn('mx-auto w-full max-w-5xl flex-1 px-4 pb-28 pt-6 sm:px-6 sm:pb-16 sm:pt-10 lg:px-8', wide ? 'lg:max-w-7xl' : 'lg:max-w-6xl')}>
         {children}
       </main>
 
