@@ -331,5 +331,52 @@ describe('AI Provider, Prompts, Zod Fallbacks & Usage Logging', () => {
         message: VI_COPY.errors.aiUnavailable,
       });
     });
+
+    it('falls back to gemini-3.5-flash-lite when configured model returns 404 NOT_FOUND', async () => {
+      const generateContent = vi
+        .fn()
+        .mockRejectedValueOnce(
+          Object.assign(
+            new Error(
+              '{"error":{"code":404,"message":"This model models/gemini-2.5-flash is no longer available to new users.","status":"NOT_FOUND"}}'
+            ),
+            { status: 404 }
+          )
+        )
+        .mockResolvedValueOnce({
+          text: JSON.stringify({ replyVi: 'Chào bạn, dùng thì hiện tại đơn cho thói quen nhé.' }),
+          promptTokens: 20,
+          outputTokens: 15,
+        });
+
+      const provider = createGeminiAiProvider({ generateContent }, 'gemini-2.5-flash');
+      const result = await provider.tutorChat({
+        lessonTitle: 'Unit 1: Present Tense',
+        stepLabel: 'Ngữ pháp',
+        history: [],
+        message: 'Khi nào dùng hiện tại đơn?',
+      });
+
+      expect(generateContent).toHaveBeenCalledTimes(2);
+      expect(generateContent.mock.calls[0]?.[0]?.model).toBe('gemini-2.5-flash');
+      expect(generateContent.mock.calls[1]?.[0]?.model).toBe('gemini-3.5-flash-lite');
+      expect(result.model).toBe('gemini-3.5-flash-lite');
+      expect(result.data.replyVi).toContain('hiện tại đơn');
+    });
+
+    it('does not fail AI response when usage logging throws a database error', async () => {
+      const failingUsageRepo = {
+        recordUsage: vi.fn().mockRejectedValue(new Error('SQLITE_BUSY')),
+      };
+
+      const data = await runTrackedAiCall(failingUsageRepo, userId, 'tutor', async () => ({
+        data: { replyVi: 'Câu này đúng rồi!' },
+        model: 'gemini-3.5-flash-lite',
+        usage: { promptTokens: 10, outputTokens: 5 },
+      }));
+
+      expect(data.replyVi).toBe('Câu này đúng rồi!');
+      expect(failingUsageRepo.recordUsage).toHaveBeenCalledTimes(1);
+    });
   });
 });

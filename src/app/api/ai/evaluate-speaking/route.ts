@@ -7,6 +7,8 @@ import { withApiHandler } from '@/http/handler';
 import { ok } from '@/http/response';
 import { getAppServices } from '@/services';
 
+export const maxDuration = 30;
+
 const SpeakingFieldsSchema = z.object({
   targetText: z.string().trim().min(1),
   taskType: z.enum(['read_aloud', 'respond']),

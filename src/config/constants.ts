@@ -48,6 +48,7 @@ export const AUDIO_LIMITS = {
 } as const;
 
 export const AI_CONFIG = {
+  DEFAULT_MODEL: 'gemini-3.5-flash-lite',
   MAX_TUTOR_HISTORY_TO_MODEL: 8,
   MAX_TUTOR_HISTORY_TO_CLIENT: 12,
   MAX_SPEAKING_TIPS: 2,

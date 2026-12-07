@@ -3,6 +3,8 @@ import { parseJsonBody, withApiHandler } from '@/http/handler';
 import { ok } from '@/http/response';
 import { getAppServices } from '@/services';
 
+export const maxDuration = 30;
+
 const TutorBodySchema = z.object({
   lessonId: z.string().trim().min(1),
   stepLabel: z.string().trim().min(1),

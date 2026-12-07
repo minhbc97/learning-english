@@ -24,6 +24,17 @@ export function getAiProvider(): AiTutorProvider {
   return cachedEntry.provider;
 }
 
+async function safeRecordUsage(
+  usageRepo: AiUsageRepository,
+  input: Parameters<AiUsageRepository['recordUsage']>[0]
+): Promise<void> {
+  try {
+    await usageRepo.recordUsage(input);
+  } catch (err) {
+    console.warn('[AiUsage] failed to record usage log:', err);
+  }
+}
+
 export async function runTrackedAiCall<T>(
   usageRepo: AiUsageRepository,
   userId: string,
@@ -33,7 +44,7 @@ export async function runTrackedAiCall<T>(
 ): Promise<T> {
   try {
     const result = await fn();
-    await usageRepo.recordUsage({
+    await safeRecordUsage(usageRepo, {
       userId,
       feature,
       model: result.model,
@@ -44,7 +55,7 @@ export async function runTrackedAiCall<T>(
     return result.data;
   } catch (err) {
     const model = modelOverride ?? getEnv().GEMINI_MODEL;
-    await usageRepo.recordUsage({
+    await safeRecordUsage(usageRepo, {
       userId,
       feature,
       model,

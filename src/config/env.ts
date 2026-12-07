@@ -1,11 +1,11 @@
 import { z } from 'zod';
-import { AUTH_CONFIG } from './constants';
+import { AI_CONFIG, AUTH_CONFIG } from './constants';
 import { parseConfiguredAccounts } from '@/providers/auth/accounts';
 
 const EnvSchema = z
   .object({
     GEMINI_API_KEY: z.string().optional().default(''),
-    GEMINI_MODEL: z.string().min(1).optional().default('gemini-2.5-flash'),
+    GEMINI_MODEL: z.string().min(1).optional().default(AI_CONFIG.DEFAULT_MODEL),
     DATABASE_URL: z.string().min(1).optional().default('file:./local.db'),
     DATABASE_AUTH_TOKEN: z.string().optional(),
     APP_PASSCODE: z.string().optional().default(''),

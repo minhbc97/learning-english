@@ -1,5 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
-import { APP_DEFAULTS } from '@/config/constants';
+import { AI_CONFIG, APP_DEFAULTS } from '@/config/constants';
 import { VI_COPY } from '@/copy/vi';
 import { AiUnavailableError } from '@/domain/errors';
 import {
@@ -79,6 +79,7 @@ export function createGoogleGenAiClient(apiKey: string): GeminiGenerateClient {
   return {
     async generateContent(request: GeminiGenerateRequest): Promise<GeminiGenerateResponse> {
       if (!ai) {
+        console.error('[GeminiAiProvider] GEMINI_API_KEY is missing or empty');
         throw new AiUnavailableError(VI_COPY.errors.aiUnavailable);
       }
 
@@ -119,28 +120,63 @@ function toTokenUsage(response: GeminiGenerateResponse): AiTokenUsage {
   };
 }
 
+function isModelNotFoundError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const status = (err as { status?: unknown }).status;
+  const message = err instanceof Error ? err.message : String(err);
+  if (status === 404) return true;
+  return /NOT_FOUND|no longer available|is not found/i.test(message);
+}
+
 export function createGeminiAiProvider(
   client: GeminiGenerateClient,
   model: string
 ): AiTutorProvider {
-  async function invoke(request: Omit<GeminiGenerateRequest, 'model'>) {
+  let activeModel = model;
+
+  async function invoke(request: Omit<GeminiGenerateRequest, 'model'>): Promise<{
+    response: GeminiGenerateResponse;
+    usedModel: string;
+  }> {
+    const attemptModel = activeModel;
     try {
-      return await client.generateContent({ ...request, model });
+      const response = await client.generateContent({ ...request, model: attemptModel });
+      return { response, usedModel: attemptModel };
     } catch (err) {
       if (err instanceof AiUnavailableError) {
         throw err;
       }
+
+      if (attemptModel !== AI_CONFIG.DEFAULT_MODEL && isModelNotFoundError(err)) {
+        console.warn(
+          `[GeminiAiProvider] model "${attemptModel}" unavailable, falling back to "${AI_CONFIG.DEFAULT_MODEL}"`
+        );
+        try {
+          const response = await client.generateContent({
+            ...request,
+            model: AI_CONFIG.DEFAULT_MODEL,
+          });
+          activeModel = AI_CONFIG.DEFAULT_MODEL;
+          return { response, usedModel: AI_CONFIG.DEFAULT_MODEL };
+        } catch (fallbackErr) {
+          console.error('[GeminiAiProvider] fallback model error:', fallbackErr);
+          throw new AiUnavailableError(VI_COPY.errors.aiUnavailable);
+        }
+      }
+
       console.error('[GeminiAiProvider] upstream error:', err);
       throw new AiUnavailableError(VI_COPY.errors.aiUnavailable);
     }
   }
 
   return {
-    model,
+    get model() {
+      return activeModel;
+    },
 
     async tutorChat(input) {
       const built = buildTutorPrompt(input);
-      const response = await invoke({
+      const { response, usedModel } = await invoke({
         systemInstruction: built.systemInstruction,
         prompt: built.prompt,
         expectJson: true,
@@ -153,14 +189,14 @@ export function createGeminiAiProvider(
         data: parseAiJsonWithFallback(response.text, TutorReplySchema, {
           replyVi: fallbackText,
         }),
-        model,
+        model: usedModel,
         usage: toTokenUsage(response),
       };
     },
 
     async evaluateWriting(input) {
       const built = buildWritingEvalPrompt(input);
-      const response = await invoke({
+      const { response, usedModel } = await invoke({
         systemInstruction: built.systemInstruction,
         prompt: built.prompt,
         expectJson: true,
@@ -176,14 +212,14 @@ export function createGeminiAiProvider(
           correctedSentence: input.userSentence.trim() || input.prompt,
           tipsVi: ['Kiểm tra lại thì của động từ và đủ các từ khóa gợi ý nhé.'],
         }),
-        model,
+        model: usedModel,
         usage: toTokenUsage(response),
       };
     },
 
     async evaluateSpeaking(input) {
       const built = buildSpeakingEvalPrompt(input);
-      const response = await invoke({
+      const { response, usedModel } = await invoke({
         systemInstruction: built.systemInstruction,
         prompt: built.prompt,
         inlineData: {
@@ -203,14 +239,14 @@ export function createGeminiAiProvider(
           praiseVi: fallbackPraise,
           tipsVi: ['Thử nhấn rõ trọng âm chính và bật nhẹ âm cuối (/s/, /t/, /d/) nhé.'],
         }),
-        model,
+        model: usedModel,
         usage: toTokenUsage(response),
       };
     },
 
     async generateCard(input) {
       const built = buildGenerateCardPrompt(input);
-      const response = await invoke({
+      const { response, usedModel } = await invoke({
         systemInstruction: built.systemInstruction,
         prompt: built.prompt,
         expectJson: true,
@@ -231,14 +267,14 @@ export function createGeminiAiProvider(
           cefrLevel: APP_DEFAULTS.DEFAULT_CEFR_LEVEL,
           tags: [],
         }),
-        model,
+        model: usedModel,
         usage: toTokenUsage(response),
       };
     },
 
     async generateMnemonic(input) {
       const built = buildMnemonicPrompt(input);
-      const response = await invoke({
+      const { response, usedModel } = await invoke({
         systemInstruction: built.systemInstruction,
         prompt: built.prompt,
         expectJson: true,
@@ -251,7 +287,7 @@ export function createGeminiAiProvider(
         data: parseAiJsonWithFallback(response.text, MnemonicResultSchema, {
           mnemonicVi: fallbackMnemonic,
         }),
-        model,
+        model: usedModel,
         usage: toTokenUsage(response),
       };
     },
